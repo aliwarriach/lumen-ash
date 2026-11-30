@@ -180,7 +180,7 @@ export default function CaptureNew() {
       <FormScroll contentContainerStyle={styles.page}>
         <Text style={styles.help}>
           In WhatsApp, press and hold a message from your class chat, tap Copy, and paste it here.
-          If your WhatsApp offers Share for the message, you can share it straight to Lumen A1
+          If your WhatsApp offers Share for the message, you can share it straight to Lumen
           instead. You check the tasks before anything is saved.
         </Text>
         <TextInput

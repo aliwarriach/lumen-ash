@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import { Glass } from "@/ui/glass";
-import { ICON, type Icon } from "@/ui/icons";
+import { ICON, Eye, EyeOff, type Icon } from "@/ui/icons";
 import { Text, TextInput } from "@/ui/Text";
 import { makeStyles, radius, space, TOUCH, useTheme, type Accent } from "@/ui/theme";
 
@@ -70,9 +70,13 @@ export function Button({ label, onPress, variant = "primary", busy, disabled, ic
  * screen reader says "German, edit box" and still reads out what has been typed. Setting the
  * label as the input's own description would replace the typed text when it is read back.
  */
-export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, style, secureTextEntry, ...props }: TextInputProps & { label: string }) {
   const styles = useStyles();
+  const colors = useTheme();
   const labelId = useId();
+  // A password box gets an eye button to show what was typed. It starts hidden every time.
+  const [shown, setShown] = useState(false);
+  const isPassword = secureTextEntry === true;
   return (
     <View style={styles.field}>
       {label ? (
@@ -80,11 +84,29 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
           {label}
         </Text>
       ) : null}
-      <TextInput
-        accessibilityLabelledBy={label ? labelId : undefined}
-        style={[styles.input, style]}
-        {...props}
-      />
+      <View>
+        <TextInput
+          accessibilityLabelledBy={label ? labelId : undefined}
+          style={[styles.input, isPassword && styles.inputWithEye, style]}
+          secureTextEntry={isPassword && !shown}
+          {...props}
+        />
+        {isPassword && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={shown ? "Hide password" : "Show password"}
+            onPress={() => setShown((v) => !v)}
+            android_ripple={{ color: colors.divider, borderless: true }}
+            style={styles.eye}
+          >
+            {shown ? (
+              <EyeOff size={ICON.inline} color={colors.muted} />
+            ) : (
+              <Eye size={ICON.inline} color={colors.muted} />
+            )}
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -366,6 +388,16 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     fontSize: 16,
+  },
+  inputWithEye: { paddingRight: TOUCH },
+  eye: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: TOUCH,
+    alignItems: "center",
+    justifyContent: "center",
   },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.divider, overflow: "hidden" },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },

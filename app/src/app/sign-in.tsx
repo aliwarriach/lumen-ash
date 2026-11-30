@@ -39,7 +39,7 @@ export default function SignIn() {
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">
-          Lumen A1
+          Lumen
         </Text>
         <Text style={styles.subtitle}>Your German study companion</Text>
         <Glass style={styles.card}>

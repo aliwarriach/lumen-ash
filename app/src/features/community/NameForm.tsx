@@ -24,8 +24,8 @@ export function NameForm({ onDone, plain }: { onDone?: () => void; plain?: boole
     <View style={plain ? styles.plain : styles.box}>
       <Text style={styles.title}>Choose your username</Text>
       <Text style={styles.hint}>
-        Other people see this in the chat, never your email. Do not use your real name. It cannot
-        be changed later, so choose carefully.
+        Other people see this in the chat, never your email. It cannot be changed later, so choose
+        carefully.
       </Text>
       <Field
         label="Username"

@@ -89,7 +89,7 @@ export function AppDrawer({ open, onClose }: { open: boolean; onClose: () => voi
       >
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg }]}>
           <Text style={styles.appName} accessibilityRole="header">
-            Lumen A1
+            Lumen
           </Text>
           {GROUPS.map((g) => (
             <View key={g.title} style={styles.group}>

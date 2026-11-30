@@ -21,6 +21,8 @@ export { default as CircleUserRound } from "lucide-react-native/icons/circle-use
 export { default as ClipboardList } from "lucide-react-native/icons/clipboard-list";
 export { default as Copy } from "lucide-react-native/icons/copy";
 export { default as Dumbbell } from "lucide-react-native/icons/dumbbell";
+export { default as Eye } from "lucide-react-native/icons/eye";
+export { default as EyeOff } from "lucide-react-native/icons/eye-off";
 export { default as ExternalLink } from "lucide-react-native/icons/external-link";
 export { default as EllipsisVertical } from "lucide-react-native/icons/ellipsis-vertical";
 export { default as Flag } from "lucide-react-native/icons/flag";

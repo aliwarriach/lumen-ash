@@ -8,7 +8,9 @@ import { Text } from "@/ui/Text";
 import { Button, ErrorText, Field, TextLink } from "@/ui/components";
 import { makeStyles } from "@/ui/theme";
 
-// Open sign-up: anyone can make an account, but must confirm their email before the first sign-in.
+// Open sign-up: anyone can make an account, but must confirm their email first. Two steps, no
+// links to open: we email a code and the person types it here, which also signs them in. (The
+// "Confirm sign up" email in Supabase must contain {{ .Token }}: see README.)
 // The username is chosen on the first sign-in (see features/account/UsernameGate.tsx).
 export default function SignUp() {
   const styles = useStyles();
@@ -18,6 +20,7 @@ export default function SignUp() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState("");
 
   const problem = passwordProblem(password, again);
   const ready = looksLikeEmail(email) && problem === null;
@@ -36,14 +39,62 @@ export default function SignUp() {
     }
   }
 
+  async function confirm() {
+    if (!sentTo) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: codeError } = await supabase.auth.verifyOtp({
+        email: sentTo,
+        token: code.trim(),
+        type: "signup",
+      });
+      // On success the code signs the person in, and the app then leaves this screen on its own.
+      if (codeError) {
+        setError("That code didn't work. Check it, or ask for a new one (codes expire after an hour).");
+      }
+    } catch {
+      setError("Can't reach the service. Check your internet connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendAgain() {
+    if (!sentTo) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: sentTo });
+      if (resendError) setError(resendError.message);
+    } catch {
+      setError("Can't reach the service. Check your internet connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (sentTo) {
+    const codeReady = code.trim().length >= 6;
     return (
-      <AuthShell title="Check your email">
-        <Text style={styles.body}>
-          We sent a confirmation link to {sentTo}. Open it, then come back here and sign in. If
-          nothing arrives within a few minutes, look in your spam folder.
-        </Text>
-        <Button label="Go to sign in" onPress={() => router.replace("/sign-in")} />
+      <AuthShell title="Enter the code">
+        <Text style={styles.body}>We sent a code to {sentTo}.</Text>
+        <Field
+          label="Code from the email"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="one-time-code"
+          keyboardType="number-pad"
+          returnKeyType="go"
+          onSubmitEditing={() => codeReady && !busy && void confirm()}
+          value={code}
+          onChangeText={setCode}
+        />
+        <Text style={styles.spam}>No email? Check your Spam or Junk folder. The code can take a minute.</Text>
+        {error && <ErrorText error={error} />}
+        <Button label="Confirm email" busy={busy} disabled={!codeReady} onPress={() => void confirm()} />
+        <TextLink label="Send a new code" onPress={() => void sendAgain()} />
+        <TextLink label="Back to sign in" onPress={() => router.replace("/sign-in")} />
       </AuthShell>
     );
   }
@@ -89,4 +140,5 @@ export default function SignUp() {
 
 const useStyles = makeStyles((colors) => ({
   body: { fontSize: 16, lineHeight: 24, color: colors.text },
+  spam: { fontSize: 14, lineHeight: 20, fontWeight: "700", color: colors.text },
 }));

@@ -14,6 +14,7 @@ A study companion for German A1: your own private study records, plus one shared
    - Authentication → Sign In / Providers: leave "Allow new users to sign up" **on** and turn **on** "Confirm email" (sign-up is open; people confirm their email first).
    - Authentication → Emails → SMTP Settings: add your own sender (for example Brevo: host `smtp-relay.brevo.com`, port 587, the SMTP login and key from Brevo, a verified sender address). Supabase's built-in sender is far too limited.
    - Authentication → Emails → Templates → **Reset Password**: the email must show the code, so put `{{ .Token }}` in the body (for example "Your Lumen A1 code: {{ .Token }}"). The app's "Forgot your password?" asks for that code.
+   - Authentication → Emails → Templates → **Confirm sign up**: same, put `{{ .Token }}` in the body. The app's sign-up asks for that code and signs the person in with it; no link is opened.
    - Authentication → URL Configuration: set **Site URL** to a page that says "email confirmed" (the confirmation link ends there; `site/confirmed.html` is one you can host anywhere) and add it to Redirect URLs.
 3. **Backend config:** fill in `backend/.env` (start from `backend/.env.example`, which explains every variable). The Groq and Gemini keys go here and nowhere else. The backend refuses to start, and says why, if `SUPABASE_URL` or `DATABASE_URL` is missing or malformed.
 4. **App config:** fill in `app/.env` (start from `app/.env.example`). Public values only: they end up inside the APK. If one is missing the app opens on a screen that names it.

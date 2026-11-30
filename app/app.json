@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Lumen A1",
+    "name": "Lumen",
     "slug": "lumen-a1",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#4F46E5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -35,7 +35,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Lumen A1 uses the camera to photograph an exercise. The photo is read on your phone and deleted.",
+          "cameraPermission": "Lumen uses the camera to photograph an exercise. The photo is read on your phone and deleted.",
           "microphonePermission": false
         }
       ],
