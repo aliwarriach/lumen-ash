@@ -10,9 +10,11 @@ import {
   STAGE_EXPLANATIONS,
   useOutboxSync,
   useReviewQueue,
+  type Queue,
   type QueueCard,
 } from "@/features/review/api";
 import { enqueue } from "@/features/review/outbox";
+import { withoutCard } from "@/features/review/queue";
 import { STAGE_LABELS, headword } from "@/features/vocabulary/api";
 import { Button, Card, Centered, ErrorText, Loading, ProgressBar } from "@/ui/components";
 import { FormScroll } from "@/ui/FormScroll";
@@ -108,6 +110,7 @@ function Session({ initial }: { initial: QueueCard[] }) {
       reviewed_at: new Date().toISOString(),
       duration_ms: Math.min(Date.now() - shownAt.current, 3_600_000),
     });
+    queryClient.setQueryData<Queue>(QUEUE_KEY, (q) => q && withoutCard(q, card.card_id));
     setAnswered((n) => n + 1);
     if (outcome.correct) setCorrect((n) => n + 1);
     // Missed cards come back at the end of this session, as FSRS reschedules them in minutes.

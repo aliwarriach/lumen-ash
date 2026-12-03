@@ -8,6 +8,7 @@ import { useDeleteMistake, useMistake } from "@/features/mistakes/api";
 import { headword } from "@/features/vocabulary/api";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Pill, SectionTitle, TextLink } from "@/ui/components";
 import { ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, space, useTheme } from "@/ui/theme";
@@ -21,14 +22,14 @@ export default function MistakeDetail() {
   const chapters = useChapters();
   const remove = useDeleteMistake(id);
 
-  if (mistake.isPending) {
+  if (!mistake.data && !mistake.isError) {
     return (
       <Centered>
         <ActivityIndicator color={colors.primary} />
       </Centered>
     );
   }
-  if (mistake.isError) {
+  if (!mistake.data) {
     return (
       <Centered>
         <ErrorText error={mistake.error} />
@@ -53,6 +54,7 @@ export default function MistakeDetail() {
 
   return (
     <FormScroll contentContainerStyle={styles.page}>
+      <SavedNote queries={[mistake]} />
       <Card glass>
         <View style={styles.pills}>
           <Pill label={CATEGORY_LABELS[m.category]} accent={{ fg: colors.muted, bg: colors.well }} />

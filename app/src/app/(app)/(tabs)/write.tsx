@@ -14,6 +14,7 @@ import {
 } from "@/features/coach/api";
 import { CheckResultView } from "@/features/coach/CheckResultView";
 import { useLessons, type LessonSummary } from "@/features/sentences/api";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Chips, ErrorText, Field, IconLabel, Pill } from "@/ui/components";
 import { FormScroll } from "@/ui/FormScroll";
 import { Check, ChevronDown, ChevronRight, ChevronUp, ICON } from "@/ui/icons";
@@ -41,8 +42,9 @@ export default function Sentences() {
         Build sentences step by step: tap the words into order, choose, fill a gap, then write a
         few lines about yourself with a frame to help.
       </Text>
-      {lessons.isPending && <ActivityIndicator color={colors.primary} />}
-      {lessons.isError && <ErrorText error={lessons.error} />}
+      <SavedNote queries={[lessons]} />
+      {!lessons.data && !lessons.isError && <ActivityIndicator color={colors.primary} />}
+      {!lessons.data && lessons.isError && <ErrorText error={lessons.error} />}
       {lessons.data?.map((l) => <LessonRow key={l.id} lesson={l} next={l.id === next} />)}
 
       <Pressable

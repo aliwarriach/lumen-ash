@@ -2,9 +2,9 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Alert, View } from "react-native";
 
 import { PronounceButton } from "@/features/vocabulary/PronounceButton";
+import { ConjugationCard, ExampleCard, Headword } from "@/features/vocabulary/WordCards";
 import {
   KIND_LABELS,
-  PERSONS,
   STAGE_LABELS,
   headword,
   useDeleteWord,
@@ -20,6 +20,7 @@ import { aboutWord } from "@/features/community/ask";
 import { Check, ICON, X } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, IconLabel, Pill, SectionTitle } from "@/ui/components";
 import { makeStyles, space, useTheme, type Accent } from "@/ui/theme";
 
@@ -41,14 +42,14 @@ export default function WordDetail() {
   const history = useWordReviews(id);
   const mistakes = useMistakes({ wordId: id });
 
-  if (word.isPending) {
+  if (!word.data && !word.isError) {
     return (
       <Centered>
         <ActivityIndicator color={colors.primary} />
       </Centered>
     );
   }
-  if (word.isError) {
+  if (!word.data) {
     return (
       <Centered>
         <ErrorText error={word.error} />
@@ -82,15 +83,13 @@ export default function WordDetail() {
     <>
       <Stack.Screen options={{ title: w.german }} />
       <FormScroll contentContainerStyle={styles.page}>
+        <SavedNote queries={[word]} />
         <Card glass>
           <View style={styles.pills}>
             <Pill label={KIND_LABELS[w.kind]} accent={{ fg: colors.muted, bg: colors.well }} />
             <Pill label={STAGE_LABELS[w.stage]} accent={stageAccent} icon={w.stage === "mastered" ? Check : undefined} />
           </View>
-          <Text style={styles.headword} accessibilityRole="header" accessibilityLabel={headword(w)}>
-            {w.article && <Text style={{ color: colors[w.article].text }}>{w.article} </Text>}
-            {w.german}
-          </Text>
+          <Headword german={w.german} article={w.article} />
           <Text style={styles.muted}>{STAGE_EXPLANATIONS[w.stage]}</Text>
           {w.kind === "noun" && (
             <Text style={styles.muted}>
@@ -106,42 +105,12 @@ export default function WordDetail() {
         <AskCommunityButton attachment={() => aboutWord(w)} />
 
         {vf && (
-          <Card>
-            <SectionTitle>Present tense</SectionTitle>
-            {PERSONS.map((p) =>
-              vf.present?.[p.key] ? (
-                <View key={p.key} style={styles.conjRow}>
-                  <Text style={styles.person}>{p.label}</Text>
-                  <Text style={styles.body}>{vf.present[p.key]}</Text>
-                </View>
-              ) : null,
-            )}
-            {vf.past_participle && (
-              <Text style={styles.body}>
-                Perfekt: {vf.auxiliary ?? "haben/sein"} … {vf.past_participle}
-              </Text>
-            )}
-            {vf.separable && <Text style={styles.muted}>Separable verb</Text>}
+          <ConjugationCard verbForms={vf}>
             {w.sentence_pattern && <Text style={styles.body}>Pattern: {w.sentence_pattern}</Text>}
-          </Card>
+          </ConjugationCard>
         )}
 
-        {(w.example_sentence || w.personal_sentence) && (
-          <Card>
-            {w.example_sentence && (
-              <>
-                <SectionTitle>Example</SectionTitle>
-                <Text style={styles.body}>{w.example_sentence}</Text>
-              </>
-            )}
-            {w.personal_sentence && (
-              <>
-                <SectionTitle>My sentence</SectionTitle>
-                <Text style={styles.body}>{w.personal_sentence}</Text>
-              </>
-            )}
-          </Card>
-        )}
+        <ExampleCard example={w.example_sentence} own={w.personal_sentence} />
 
         {history.data && history.data.length > 0 && (
           <Card>
@@ -200,11 +169,8 @@ export default function WordDetail() {
 const useStyles = makeStyles((colors) => ({
   page: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xl, gap: space.md },
   pills: { flexDirection: "row", gap: space.sm },
-  headword: { fontSize: 34, lineHeight: 42, fontWeight: "800" },
   meaning: { fontSize: 18, lineHeight: 26, fontWeight: "600" },
   body: { fontSize: 16, lineHeight: 24 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.muted },
-  conjRow: { flexDirection: "row", gap: space.md },
-  person: { width: 72, fontSize: 16, lineHeight: 24, color: colors.muted },
   attribution: { fontSize: 13, lineHeight: 18, color: colors.muted },
 }));

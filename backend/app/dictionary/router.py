@@ -70,7 +70,7 @@ def normalize_query(q: str) -> str:
     return _LEADING_ARTICLE.sub("", text).strip()
 
 
-def _entry_out(e: DictionaryEntry) -> DictionaryEntryOut:
+def entry_out(e: DictionaryEntry) -> DictionaryEntryOut:
     return DictionaryEntryOut(
         key=e.source_key,
         lemma=e.lemma,
@@ -171,7 +171,7 @@ async def lookup(
     )
     return LookupOut(
         query=query,
-        entries=[_entry_out(e) for e in entries],
+        entries=[entry_out(e) for e in entries],
         matched_form=matched_form,
         suggestions=suggestions,
         saved=[

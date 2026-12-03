@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 
 import { STATUS_LABELS, useChapters, type ChapterSummary } from "@/features/course/api";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Loading, Pill, ProgressBar } from "@/ui/components";
 import { Check, ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, space, useTheme, type Accent } from "@/ui/theme";
@@ -16,13 +17,13 @@ export default function CourseMap() {
 
   return (
     <>
-      {chapters.isPending ? (
+      {!chapters.data && !chapters.isError ? (
         // The free server may take up to a minute to wake up.
         <Centered>
           <ActivityIndicator color={colors.primary} />
           <Loading label="Loading your course…" />
         </Centered>
-      ) : chapters.isError ? (
+      ) : !chapters.data ? (
         <Centered>
           <ErrorText error={chapters.error} />
           <Button label="Try again" variant="secondary" onPress={() => chapters.refetch()} />
@@ -38,6 +39,7 @@ export default function CourseMap() {
               onRefresh={() => void chapters.refetch()}
             />
           }
+          ListHeaderComponent={<SavedNote queries={[chapters]} />}
           renderItem={({ item }) => <ChapterRow chapter={item} current={item.id === current} />}
           ListEmptyComponent={
             <Card>

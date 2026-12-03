@@ -499,6 +499,201 @@
         }
       }
     },
+    "/dictionary/a1": {
+      "get": {
+        "tags": [
+          "dictionary"
+        ],
+        "summary": "A1 Words",
+        "description": "The A1 words in alphabetical order, from `offset`, and where each letter begins.",
+        "operationId": "a1_words_dictionary_a1_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/A1PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/search": {
+      "get": {
+        "tags": [
+          "dictionary"
+        ],
+        "summary": "Search",
+        "description": "The whole dictionary, the likeliest answers first, which are mostly A1 words.",
+        "operationId": "search_dictionary_search_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SearchLanguage",
+              "default": "de"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionarySearchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/entry": {
+      "get": {
+        "tags": [
+          "dictionary"
+        ],
+        "summary": "Dictionary Word",
+        "description": "Everything the dictionary holds about one word.",
+        "operationId": "dictionary_word_dictionary_entry_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryWordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/words": {
       "get": {
         "tags": [
@@ -3337,6 +3532,75 @@
   },
   "components": {
     "schemas": {
+      "A1LetterOut": {
+        "properties": {
+          "letter": {
+            "type": "string",
+            "title": "Letter"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "letter",
+          "offset"
+        ],
+        "title": "A1LetterOut"
+      },
+      "A1PageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DictionaryListItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "letters": {
+            "items": {
+              "$ref": "#/components/schemas/A1LetterOut"
+            },
+            "type": "array",
+            "title": "Letters"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "offset",
+          "total",
+          "next_offset",
+          "letters"
+        ],
+        "title": "A1PageOut"
+      },
       "Article": {
         "type": "string",
         "enum": [
@@ -5037,6 +5301,157 @@
           "wiktionary_url"
         ],
         "title": "DictionaryEntryOut"
+      },
+      "DictionaryListItemOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "lemma": {
+            "type": "string",
+            "title": "Lemma"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WordKind"
+          },
+          "article": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Article"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plural"
+          },
+          "plural_only": {
+            "type": "boolean",
+            "title": "Plural Only"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "in_a1": {
+            "type": "boolean",
+            "title": "In A1"
+          },
+          "saved_word_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Word Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "lemma",
+          "kind",
+          "article",
+          "plural",
+          "plural_only",
+          "meaning",
+          "audio_url",
+          "in_a1",
+          "saved_word_id"
+        ],
+        "title": "DictionaryListItemOut"
+      },
+      "DictionarySearchOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DictionaryListItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_offset"
+        ],
+        "title": "DictionarySearchOut"
+      },
+      "DictionaryWordOut": {
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/DictionaryEntryOut"
+          },
+          "in_a1": {
+            "type": "boolean",
+            "title": "In A1"
+          },
+          "saved_word_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Word Id"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "default": "Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry",
+          "in_a1",
+          "saved_word_id"
+        ],
+        "title": "DictionaryWordOut"
       },
       "EvidenceOut": {
         "properties": {
@@ -8922,6 +9337,14 @@
           "message"
         ],
         "title": "ScanOut"
+      },
+      "SearchLanguage": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ],
+        "title": "SearchLanguage"
       },
       "SectionIn": {
         "properties": {

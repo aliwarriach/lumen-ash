@@ -20,14 +20,14 @@ export default function GrammarPractice() {
   const refresh = useRefreshGrammar();
   const [unsaved, setUnsaved] = useState(0);
 
-  if (set.isPending) {
+  if (!set.data && !set.isError) {
     return (
       <Centered>
         <ActivityIndicator />
       </Centered>
     );
   }
-  if (set.isError) {
+  if (!set.data) {
     return (
       <Centered>
         <ErrorText error={set.error} />

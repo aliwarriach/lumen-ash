@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -14,11 +14,13 @@ const keys = {
   lesson: (id: string) => ["sentences", "lesson", id] as const,
 };
 
+export const lessonsQuery = queryOptions({
+  queryKey: keys.lessons,
+  queryFn: async () => unwrap(await api.GET("/sentences/lessons")),
+});
+
 export function useLessons() {
-  return useQuery({
-    queryKey: keys.lessons,
-    queryFn: async () => unwrap(await api.GET("/sentences/lessons")),
-  });
+  return useQuery(lessonsQuery);
 }
 
 export function useLesson(id: string) {

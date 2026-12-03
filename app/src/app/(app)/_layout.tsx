@@ -3,6 +3,7 @@ import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { usePreload } from "@/api/preload";
 import { useWarmServer } from "@/api/warm";
 import { UsernameGate } from "@/features/account/UsernameGate";
 import { useCommunityMe } from "@/features/community/api";
@@ -22,8 +23,10 @@ export default function AppLayout() {
   useTaskReminderSync();
   // Wake the free server now, while the learner is still reading the Today screen.
   useWarmServer();
+  // Fetch the main screens in the background, so they are saved on the phone for next time.
+  usePreload();
   // Everyone needs a username. Only a loaded answer of "none yet" blocks the app: if the check
-  // fails (offline), the person still gets in, because review and Today work offline.
+  // fails (offline), the person still gets in, because saved screens work offline.
   const me = useCommunityMe();
 
   // Something was shared to the app (a WhatsApp message): open the capture screen with it. `n`
@@ -76,6 +79,8 @@ export default function AppLayout() {
       <Stack.Screen name="words/new" options={{ title: "Add word", presentation: "modal" }} />
       <Stack.Screen name="words/[id]/index" options={{ title: "Word" }} />
       <Stack.Screen name="words/[id]/edit" options={{ title: "Edit word", presentation: "modal" }} />
+      <Stack.Screen name="dictionary/search" options={{ title: "Search" }} />
+      <Stack.Screen name="dictionary/word" options={{ title: "Word" }} />
       <Stack.Screen name="exams/index" options={{ title: "Tests" }} />
       <Stack.Screen name="exams/new" options={{ title: "Add a test", presentation: "modal" }} />
       <Stack.Screen name="exams/[id]" options={{ title: "Test" }} />

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -37,11 +37,13 @@ const keys = {
   chapter: (id: string) => ["chapters", id] as const,
 };
 
+export const chaptersQuery = queryOptions({
+  queryKey: keys.chapters,
+  queryFn: async () => unwrap(await api.GET("/chapters")),
+});
+
 export function useChapters() {
-  return useQuery({
-    queryKey: keys.chapters,
-    queryFn: async () => unwrap(await api.GET("/chapters")),
-  });
+  return useQuery(chaptersQuery);
 }
 
 export function useChapter(id: string) {

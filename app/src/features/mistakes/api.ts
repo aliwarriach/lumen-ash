@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -25,8 +31,10 @@ const keys = {
   summary: ["mistakes", "summary"] as const,
 };
 
-export function useMistakes(filters: MistakeFilters = {}) {
-  return useQuery({
+export function mistakesQuery(given: MistakeFilters = {}) {
+  // "Not only repeats" is no filter: both must be the same saved list.
+  const filters = { ...given, repeatsOnly: given.repeatsOnly || undefined };
+  return queryOptions({
     queryKey: keys.list(filters),
     queryFn: async () =>
       unwrap(
@@ -37,13 +45,16 @@ export function useMistakes(filters: MistakeFilters = {}) {
               pattern_key: filters.patternKey,
               word_id: filters.wordId,
               chapter_id: filters.chapterId,
-              repeats_only: filters.repeatsOnly || undefined,
+              repeats_only: filters.repeatsOnly,
             },
           },
         }),
       ),
-    placeholderData: keepPreviousData,
   });
+}
+
+export function useMistakes(filters: MistakeFilters = {}) {
+  return useQuery({ ...mistakesQuery(filters), placeholderData: keepPreviousData });
 }
 
 export function useMistake(id: string) {
@@ -54,11 +65,13 @@ export function useMistake(id: string) {
   });
 }
 
+export const mistakeSummaryQuery = queryOptions({
+  queryKey: keys.summary,
+  queryFn: async () => unwrap(await api.GET("/mistakes/summary")),
+});
+
 export function useMistakeSummary() {
-  return useQuery({
-    queryKey: keys.summary,
-    queryFn: async () => unwrap(await api.GET("/mistakes/summary")),
-  });
+  return useQuery(mistakeSummaryQuery);
 }
 
 // A mistake changes grammar accuracy and adds or removes a retry card in the review queue.

@@ -10,6 +10,7 @@ import { AndroidImportance } from "expo-notifications";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 
+import { APP_STARTED_AT } from "@/api/offline";
 import { useClassTasks, formatDate, type ClassTask } from "@/features/capture/api";
 
 const KEY = "task-reminders:v1";
@@ -160,7 +161,10 @@ export function clearTaskReminders(): Promise<void> {
 export function useTaskReminderSync(): void {
   const tasks = useClassTasks(false);
   useEffect(() => {
-    // Only trust a successful answer: offline, the reminders already set stay as they are.
-    if (tasks.isSuccess) void syncTaskReminders(tasks.data);
-  }, [tasks.isSuccess, tasks.data]);
+    // Only trust an answer from the server in this run, not a copy saved on the phone (it could
+    // bring back the reminder of a task since deleted): offline, the reminders stay as they are.
+    if (tasks.isSuccess && tasks.dataUpdatedAt >= APP_STARTED_AT) {
+      void syncTaskReminders(tasks.data);
+    }
+  }, [tasks.isSuccess, tasks.data, tasks.dataUpdatedAt]);
 }

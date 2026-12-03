@@ -1,0 +1,779 @@
+# The A1 words shown first in the Dictionary, one per line: which entries of the Wiktionary
+# dictionary to list, nothing more. The headwords were chosen with reference to the word list of
+# Goethe-Institut's "Start Deutsch 1" (its alphabetical list and word groups). Meanings,
+# examples and recordings all come from Wiktionary.
+#
+#   headword            "abfahren", or a noun with its article: "die Abfahrt"
+#   headword | pos      when the word type would be guessed wrong: "sein | verb"
+#   headword | pos | x  when several entries fit: the one with "x" in a meaning
+ab | prep
+der Abend
+aber | conj
+abfahren
+die Abfahrt
+abfliegen
+der Abflug
+abgeben
+abholen
+der Absender
+acht
+Achtung
+achtzehn
+achtzig
+die Adresse
+all | det
+allein
+also
+alt
+das Alter
+an | prep
+an sein
+anbieten
+anderer | adj
+der Anfang
+anfangen
+das Angebot
+anklicken
+ankommen
+ankreuzen
+die Ankunft
+anmachen
+anmelden
+die Anmeldung
+die Anrede
+der Anruf
+der Anrufbeantworter
+anrufen
+die Ansage
+der Anschluss
+die Antwort
+antworten
+die Anzeige
+anziehen
+das Apartment
+der Apfel
+der Appetit
+der April
+die Arbeit
+arbeiten
+arbeitslos
+der Arbeitsplatz
+der Arm
+der Arzt
+auch
+auf | prep
+auf sein
+die Aufgabe
+aufhören
+aufstehen
+der Aufzug
+das Auge
+der August
+aus | prep
+aus sein
+der Ausflug
+ausfüllen
+der Ausgang
+die Auskunft
+das Ausland
+der Ausländer
+ausländisch
+ausmachen
+die Aussage
+aussehen
+aussteigen
+der Ausweis
+ausziehen
+das Auto
+die Autobahn
+der Automat
+automatisch
+das Baby
+die Bäckerei
+das Bad
+baden
+die Bahn | noun | rail
+der Bahnhof
+der Bahnsteig
+bald
+der Balkon
+die Banane
+die Bank | noun | storage
+bar | adv
+der Bauch
+der Baum
+der Beamter
+bedeuten
+beginnen
+bei
+beide
+das Bein
+das Beispiel
+bekannt
+der Bekannter
+bekommen
+benutzen
+der Beruf
+besetzt
+besichtigen
+besser
+beste
+bestellen
+besuchen
+das Bett
+bezahlen
+das Bier
+das Bild
+billig
+die Birne
+bis
+bisschen
+die Bitte
+bitte
+bitten
+bitter
+blau
+bleiben
+der Bleistift
+der Blick
+die Blume
+der Bogen
+böse
+brauchen
+braun
+breit
+der Brief
+die Briefmarke
+bringen
+das Brot
+das Brötchen
+der Bruder
+das Buch
+der Buchstabe
+buchstabieren
+der Bus
+die Butter
+das Café
+die CD
+der Cent
+der Chef
+der Computer
+da
+die Dame
+daneben
+der Dank
+danke
+danken
+dann
+das Datum
+dauern
+dein
+denn | conj
+deutsch
+der Deutscher
+der Dezember
+dich
+der Dienstag
+dieser
+dir
+die Disco
+der Doktor
+der Donnerstag
+das Doppelzimmer
+das Dorf
+draußen
+drei
+dreißig
+dreizehn
+dritte
+drucken
+drücken
+der Drucker
+durch | prep
+die Durchsage
+dürfen
+der Durst
+die Dusche
+duschen
+die E-Mail
+die Ecke
+die Ehefrau
+der Ehemann
+das Ei
+eilig
+ein | article
+einfach
+der Eingang
+einkaufen
+einladen
+die Einladung
+einmal
+eins | num
+einsteigen
+der Eintritt
+einundzwanzig
+das Einzelzimmer
+elf
+die Eltern
+der Empfänger
+empfehlen
+das Ende
+enden
+entschuldigen
+die Entschuldigung
+er
+das Ergebnis
+erklären
+erlauben
+erste
+der Erwachsener
+erzählen
+es
+das Essen
+essen
+euer
+der Euro
+der Europäer
+europäisch
+fahren
+der Fahrer
+die Fahrkarte
+das Fahrrad
+falsch
+die Familie
+der Familienname
+der Familienstand
+die Farbe
+das Fax
+der Februar
+fehlen
+der Fehler
+feiern
+fernsehen
+fertig
+das Feuer
+das Fieber
+der Film
+finden
+die Firma
+der Fisch
+die Flasche
+das Fleisch
+fliegen
+der Flughafen
+das Flugzeug
+das Formular
+das Foto
+die Frage
+fragen
+die Frau
+frei
+der Freitag
+die Freizeit
+fremd
+freuen
+der Freund
+früher
+das Frühjahr
+der Frühling
+das Frühstück
+frühstücken
+die Führung
+fünf
+fünfzehn
+fünfzig
+für
+der Fuß
+der Fußball
+der Garten
+der Gast
+geben
+geboren
+das Geburtsjahr
+der Geburtsort
+der Geburtstag
+gefallen
+gegen
+gehen
+gehören
+gelb
+das Geld
+das Gemüse
+geöffnet
+das Gepäck
+gerade | adv
+geradeaus
+das Geschäft
+das Geschenk
+geschlossen
+die Geschwister
+das Gespräch
+gestern
+gestorben
+das Getränk
+das Gewicht
+gewinnen
+das Glas
+glauben
+gleich | adv
+das Gleis
+das Glück
+glücklich
+der Glückwunsch
+der Grad
+das Gramm
+gratulieren
+grau
+grillen
+groß
+die Größe
+die Großeltern
+die Großmutter
+der Großvater
+grün
+die Gruppe
+der Gruß
+gültig
+günstig
+gut
+das Haar
+haben
+das Hähnchen
+halb
+die Halbpension
+die Halle
+hallo
+halten
+die Haltestelle
+die Hand
+das Handy
+das Haus
+die Hausaufgabe
+die Hausfrau
+der Hausmann
+die Heimat
+heiraten
+heißen
+helfen
+hell
+der Herbst
+der Herd
+der Herr
+herzlich
+heute
+hier
+die Hilfe
+hinten
+das Hobby
+hoch
+die Hochzeit
+holen
+hören
+das Hotel
+der Hund
+hundert
+der Hunger
+ich
+immer
+in | prep
+die Information
+international
+das Internet
+ja | intj
+die Jacke
+das Jahr
+der Januar
+jeder
+jetzt
+der Job
+der Jugendlicher
+der Juli
+jung
+der Junge
+der Juni
+der Kaffee
+kaputt
+die Karte
+die Kartoffel
+die Kasse
+kaufen
+kein
+kennen
+kennenlernen
+das Kilo
+das Kilogramm
+der Kilometer
+das Kind
+der Kindergarten
+das Kino
+der Kiosk
+klar
+die Klasse
+die Kleidung
+klein
+kochen
+der Koffer
+der Kollege
+kommen
+können
+das Konto
+der Kopf
+kosten
+krank
+kriegen
+die Küche
+der Kuchen
+der Kugelschreiber
+der Kühlschrank
+kulturell
+der Kunde
+der Kurs
+kurz
+lachen
+der Laden
+das Land
+lang
+lange
+langsam
+laufen
+laut
+das Leben
+leben
+die Lebensmittel
+ledig
+legen
+der Lehrer
+leicht
+leider
+leise
+lernen
+lesen
+letzte
+die Leute
+das Licht
+lieb
+lieben
+lieber
+das Lied
+liegen
+links
+der Liter
+der LKW
+das Lokal
+die Lösung
+lustig
+machen
+das Mädchen
+der Mai
+man | pron
+der Mann
+männlich
+der März
+die Maschine
+das Meer
+mehr
+mein
+meist
+der Mensch
+der Meter
+die Miete
+mieten
+die Milch
+die Milliarde
+die Million
+die Minute
+mit | prep
+mitbringen
+mitkommen
+mitmachen
+mitnehmen
+der Mittag
+die Mitte
+der Mittwoch
+die Möbel
+möchten
+mögen
+möglich
+der Moment
+der Montag
+der Morgen
+morgen
+müde
+der Mund
+müssen
+die Mutter
+nach | prep
+der Nachmittag
+nächste
+die Nacht
+der Name
+nehmen
+nein
+neu
+neun
+neunzehn
+neunzig
+nicht
+nichts
+nie
+noch
+der Norden
+der November
+die Nummer
+nur
+oben
+das Obst
+oder
+öffnen
+oft
+ohne | prep
+der Oktober
+das Öl
+die Oma
+der Opa
+die Ordnung
+der Ort
+der Osten
+das Papier
+der Partner
+die Partnerin
+die Party
+der Pass | noun | citizenship
+die Pause
+das Pfund
+der Plan
+der Platz
+die Polizei
+die Post
+die Postleitzahl
+das Praktikum
+die Praxis
+der Preis
+das Problem
+der Prospekt
+das Prozent
+die Prüfung
+pünktlich
+der Quadratmeter
+rauchen
+der Raum
+die Rechnung
+rechts
+der Regen
+regnen
+der Reis
+die Reise
+das Reisebüro
+der Reiseführer
+reisen | verb | travel
+die Reparatur
+reparieren
+das Restaurant
+die Rezeption
+richtig
+riechen
+rot
+ruhig
+die S-Bahn
+der Saft
+sagen
+der Salat
+das Salz
+der Samstag
+der Schalter
+scheinen
+schicken
+das Schild
+der Schinken
+schlafen
+schlecht
+schließen
+der Schluss
+der Schlüssel
+schmecken
+schnell
+schon
+schön
+der Schrank
+schreiben
+der Schuh
+die Schule
+der Schüler
+schwarz
+schwer
+die Schwester
+das Schwimmbad
+schwimmen
+sechs
+sechzehn
+sechzig
+der See
+sehen
+die Sehenswürdigkeit
+sehr
+sein
+seit
+die Sekunde
+selbstständig
+der September
+sich
+sie
+sieben | num
+siebzehn
+siebzig
+sitzen
+so
+das Sofa
+sofort
+der Sohn
+sollen
+der Sommer
+der Sonnabend
+die Sonne
+der Sonntag
+spät
+später
+die Speisekarte
+spielen
+der Sport
+die Sprache
+sprechen
+die Stadt
+stehen
+die Stelle
+stellen
+der Stock
+die Straße
+die Straßenbahn
+der Student
+studieren
+das Studium
+die Stunde
+suchen
+der Süden
+der Tag
+tanzen
+die Tasche
+tausend
+das Taxi
+der Tee
+der Teil
+das Telefon
+telefonieren
+der Termin
+der Test
+teuer
+der Text
+das Thema
+das Ticket
+der Tisch
+die Tochter
+die Toilette
+die Tomate
+tot
+treffen
+die Treppe
+trinken
+tschüss
+tun
+über | prep
+übernachten
+überweisen
+die Uhr
+um | prep
+umziehen
+und
+unser
+unten
+unter
+der Unterricht
+unterschreiben
+die Unterschrift
+der Urlaub
+der Vater
+verboten
+verdienen
+der Verein
+verheiratet
+verkaufen
+der Verkäufer
+vermieten
+der Vermieter
+verstehen
+der Verwandter
+viel
+vielleicht
+vier
+vierte
+das Viertel | noun | fourth
+vierzehn
+vierzig
+von
+vor
+der Vormittag
+der Vorname
+die Vorsicht
+vorstellen
+die Vorwahl
+wandern
+wann
+warten
+warum
+was | pron
+waschen
+das Wasser
+weg sein
+weiblich
+der Wein
+weiß
+weit
+weiter
+welcher
+die Welt
+wenig
+wer
+werden
+der Westen
+das Wetter
+wichtig
+wie
+wie viel
+wiederholen
+das Wiederhören
+das Wiedersehen
+willkommen
+der Wind
+der Winter
+wir
+wissen
+wo
+die Woche
+das Wochenende
+der Wochentag
+woher
+wohin
+wohnen
+die Wohnung
+wollen
+das Wort
+wunderbar
+zahlen
+zehn
+die Zeit
+die Zeitung
+der Zentimeter
+die Zigarette
+das Zimmer
+der Zoll
+zu | prep
+zu sein
+zufrieden
+der Zug
+zurück
+zurzeit
+zusammen
+zwanzig
+zwei
+zweite
+zwischen
+zwölf

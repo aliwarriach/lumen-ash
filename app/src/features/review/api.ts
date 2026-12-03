@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
@@ -13,14 +13,23 @@ export type Queue = components["schemas"]["QueueOut"];
 
 export const QUEUE_KEY = ["reviews", "queue"] as const;
 
+export const reviewQueueQuery = queryOptions({
+  queryKey: QUEUE_KEY,
+  queryFn: async () =>
+    unwrap(await api.GET("/reviews/queue", { params: { query: { tz: deviceTimezone() } } })),
+});
+
 export function useReviewQueue() {
-  return useQuery({
-    queryKey: QUEUE_KEY,
-    queryFn: async () =>
-      unwrap(await api.GET("/reviews/queue", { params: { query: { tz: deviceTimezone() } } })),
-    // Kept on the phone (see the root layout) so reviews work offline or while the server wakes.
-    gcTime: 24 * 60 * 60_000,
-  });
+  return useQuery(reviewQueueQuery);
+}
+
+/** Uploaded answers change all of these. */
+export function refreshAfterUpload(queryClient: QueryClient) {
+  return Promise.all(
+    ["reviews", "words", "chapters", "grammar", "mistakes"].map((root) =>
+      queryClient.invalidateQueries({ queryKey: [root] }),
+    ),
+  );
 }
 
 /** Number of answers saved on the phone but not uploaded yet. */
@@ -38,15 +47,7 @@ export function useOutboxSync() {
   const queryClient = useQueryClient();
   const flush = useCallback(async (): Promise<FlushResult> => {
     const result = await flushOutbox();
-    if (result.sent.length || result.rejected.length) {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["reviews"] }),
-        queryClient.invalidateQueries({ queryKey: ["words"] }),
-        queryClient.invalidateQueries({ queryKey: ["chapters"] }),
-        queryClient.invalidateQueries({ queryKey: ["grammar"] }),
-        queryClient.invalidateQueries({ queryKey: ["mistakes"] }),
-      ]);
-    }
+    if (result.sent.length || result.rejected.length) await refreshAfterUpload(queryClient);
     return result;
   }, [queryClient]);
 

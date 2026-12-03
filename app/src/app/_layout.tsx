@@ -1,5 +1,5 @@
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, focusManager, useIsRestoring } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFonts } from "expo-font";
@@ -7,9 +7,10 @@ import { Stack } from "expo-router";
 import { ShareIntentProvider } from "expo-share-intent";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, AppState } from "react-native";
 
 import { shouldRetry } from "@/api/errors";
+import { KEEP_FOR_MS, KEPT_ROOTS, chunkedStorage, serializeSaved, shouldKeep } from "@/api/offline";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { clearTaskReminders } from "@/features/capture/reminders";
 import { clearTicks } from "@/features/dashboard/ticks";
@@ -35,22 +36,34 @@ const queryClient = new QueryClient({
   },
 });
 
-// The review queue and the Today screen are kept on the phone: enough to review and see the
-// plan offline, nothing more.
-const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: "query-cache:v1" });
+// Saved answers must stay in memory too, or they would be dropped from the phone's copy when
+// their screen is closed. Infinity: how long the copy lasts is decided by `maxAge` below.
+for (const root of KEPT_ROOTS) queryClient.setQueryDefaults([root], { gcTime: Infinity });
+
+// Coming back to the app refreshes what is on screen. React Query can't see this by itself here.
+AppState.addEventListener("change", (state) => focusManager.setFocused(state === "active"));
+
+// What the screens show is kept on the phone and drawn at once on the next start, then refreshed
+// when the server answers (see api/offline.ts).
+const persister = createAsyncStoragePersister({
+  storage: chunkedStorage(AsyncStorage),
+  key: "query-cache:v1",
+  serialize: serializeSaved,
+});
 const persistOptions = {
   persister,
-  maxAge: 24 * 60 * 60_000,
-  // Change this whenever a kept response changes shape (v3: the dashboard gained on_track.week).
-  // Data saved under another buster is thrown away on start, so an old saved plan can never be
-  // drawn by a screen that expects the new fields, which would crash before it fetches a new one.
+  maxAge: KEEP_FOR_MS,
+  // Change this whenever any saved response changes shape (v3: the dashboard gained
+  // on_track.week). Data saved under another buster is thrown away on start, so an old copy can
+  // never be drawn by a screen that expects new fields, which would crash before it fetches again.
   buster: "v3",
-  dehydrateOptions: {
-    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) =>
-      (q.queryKey[0] === "reviews" || q.queryKey[0] === "dashboard") &&
-      q.state.status === "success",
-  },
+  dehydrateOptions: { shouldDehydrateQuery: shouldKeep, shouldDehydrateMutation: () => false },
 };
+
+/** Everything restored from the phone is out of date until the server says otherwise. */
+function refreshRestored() {
+  void queryClient.invalidateQueries();
+}
 
 /** Study data stays private: signing out removes everything kept on the phone. */
 function useClearDataOnSignOut() {
@@ -71,7 +84,17 @@ function useClearDataOnSignOut() {
 
 function RootNavigator() {
   const { session, loading } = useAuth();
+  const restoring = useIsRestoring();
   useClearDataOnSignOut();
+
+  // Signed out with saved answers still on the phone (the sign-out happened before the listener
+  // above was ready): the next person to sign in must not see them.
+  const signedOut = !loading && session === null;
+  useEffect(() => {
+    if (restoring || !signedOut) return;
+    queryClient.clear();
+    void persister.removeClient();
+  }, [restoring, signedOut]);
 
   if (loading) {
     return (
@@ -118,7 +141,11 @@ export default function RootLayout() {
     // must be caught even before sign-in finishes, and is handled once the learner is in.
     <ShareIntentProvider>
       <AppThemeProvider>
-        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={persistOptions}
+          onSuccess={refreshRestored}
+        >
           <AuthProvider>
             <RootNavigator />
           </AuthProvider>

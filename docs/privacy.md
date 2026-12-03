@@ -25,7 +25,7 @@ The rules this project set itself: **recordings stay private, and no classmate d
 
 Supabase itself holds your login email and password hash.
 
-**On the phone (app-private storage)**: the saved sign-in, the last Today plan and review queue (kept up to 24 hours so they work offline), review answers waiting to upload, ticks for listening/speaking, and the reminder settings. **Signing out removes all of it and cancels the scheduled reminders** *(checked in code)*. Android's cloud backup is off, so none of this is copied to a Google account *(checked: built manifest `allowBackup="false"`)*. Reminder notifications show the task title on the lock screen unless you hide notification content in Android settings.
+**On the phone (app-private storage)**: the saved sign-in, a copy of what the screens show (the Today plan, review queue, course, words, the dictionary pages you have opened, grammar, mistakes, sentence lessons, writing tasks and flagged corrections, tests, class tasks and progress; not the chat) so they open at once and can be read offline, thrown away after 3 days without use, review answers waiting to upload, ticks for listening/speaking, and the reminder settings. **Signing out removes all of it and cancels the scheduled reminders** *(checked in code)*. Android's cloud backup is off, so none of this is copied to a Google account *(checked: built manifest `allowBackup="false"`)*. Reminder notifications show the task title on the lock screen unless you hide notification content in Android settings.
 
 ## What leaves your server, and who gets it
 

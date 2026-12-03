@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -13,16 +13,17 @@ export type TrackStatus = Schemas["TrackStatus"];
 
 export const DASHBOARD_KEY = ["dashboard"] as const;
 
-/** Everything on the Today screen, in one request. Kept on the phone for offline use. */
+/** Everything on the Today screen, in one request. */
+export const dashboardQuery = queryOptions({
+  queryKey: DASHBOARD_KEY,
+  queryFn: async () =>
+    unwrap(await api.GET("/dashboard", { params: { query: { tz: deviceTimezone() } } })),
+  // The plan changes as the learner studies, so look again when they come back to the screen.
+  staleTime: 10_000,
+});
+
 export function useDashboard() {
-  return useQuery({
-    queryKey: DASHBOARD_KEY,
-    queryFn: async () =>
-      unwrap(await api.GET("/dashboard", { params: { query: { tz: deviceTimezone() } } })),
-    gcTime: 24 * 60 * 60_000,
-    // The plan changes as the learner studies, so look again when they come back to the screen.
-    staleTime: 10_000,
-  });
+  return useQuery(dashboardQuery);
 }
 
 export const STATUS_TEXT: Record<TrackStatus, string> = {

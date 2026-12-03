@@ -17,6 +17,7 @@ from app.community.router import router as community_router
 from app.core.config import get_settings
 from app.course.router import router as course_router
 from app.dashboard.router import router as dashboard_router
+from app.dictionary.browse import router as dictionary_browse_router
 from app.dictionary.router import router as dictionary_router
 from app.exams.router import router as exams_router
 from app.grammar.router import router as grammar_router
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
     app.include_router(course_router)
     app.include_router(dictionary_router)
+    app.include_router(dictionary_browse_router)
     app.include_router(vocabulary_router)
     app.include_router(review_router)
     app.include_router(grammar_router)

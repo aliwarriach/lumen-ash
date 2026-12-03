@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -11,10 +11,12 @@ export type Step = Schemas["StepOut"];
 export type Metric = Schemas["MetricOut"];
 export type Tone = Schemas["Tone"];
 
+export const progressReviewQuery = queryOptions({
+  queryKey: ["progress", "review"],
+  queryFn: async () =>
+    unwrap(await api.GET("/progress/review", { params: { query: { tz: deviceTimezone() } } })),
+});
+
 export function useProgressReview() {
-  return useQuery({
-    queryKey: ["progress", "review"],
-    queryFn: async () =>
-      unwrap(await api.GET("/progress/review", { params: { query: { tz: deviceTimezone() } } })),
-  });
+  return useQuery(progressReviewQuery);
 }

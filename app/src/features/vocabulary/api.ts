@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -54,17 +60,22 @@ const keys = {
 
 type WordFilters = { chapterId?: string; q?: string };
 
-export function useWords(filters: WordFilters = {}) {
-  return useQuery({
+export function wordsQuery({ chapterId, q }: WordFilters = {}) {
+  // An empty search is no search: both must be the same saved list.
+  const filters = { chapterId, q: q || undefined };
+  return queryOptions({
     queryKey: keys.list(filters),
     queryFn: async () =>
       unwrap(
         await api.GET("/words", {
-          params: { query: { chapter_id: filters.chapterId, q: filters.q || undefined } },
+          params: { query: { chapter_id: filters.chapterId, q: filters.q } },
         }),
       ),
-    placeholderData: keepPreviousData,
   });
+}
+
+export function useWords(filters: WordFilters = {}) {
+  return useQuery({ ...wordsQuery(filters), placeholderData: keepPreviousData });
 }
 
 export function useWord(id: string) {
@@ -98,6 +109,7 @@ function useWordMutation<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>) 
         queryClient.invalidateQueries({ queryKey: keys.words }),
         queryClient.invalidateQueries({ queryKey: ["chapters"] }),
         queryClient.invalidateQueries({ queryKey: ["dictionary"] }),
+        queryClient.invalidateQueries({ queryKey: ["dictionary-words"] }), // the "Saved" marks
       ]);
     },
   });
@@ -120,7 +132,10 @@ export function useDeleteWord(id: string) {
 }
 
 /** Pre-fills a new word from a dictionary entry: first meaning and example included. */
-export function fromDictionary(entry: DictionaryEntry, chapterId?: string): Partial<WordInput> {
+export function fromDictionary(
+  entry: DictionaryEntry,
+  chapterId?: string,
+): Partial<WordInput> & Pick<WordInput, "kind" | "german" | "meaning_en" | "plural_only"> {
   const isNoun = entry.kind === "noun";
   const isVerb = entry.kind === "verb";
   return {

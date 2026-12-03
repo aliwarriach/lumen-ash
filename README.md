@@ -32,6 +32,10 @@ rm kaikki.org-dictionary-German.jsonl
 
 It runs in one transaction and is safe to re-run. Word data is CC BY-SA (Wiktionary); the app shows attribution.
 
+### The Dictionary section (Words tab)
+
+Shows the A1 words in alphabetical order and searches the whole dictionary in German or English. Which words count as A1 is the list in [backend/app/dictionary/data/a1_words.txt](backend/app/dictionary/data/a1_words.txt) (headwords only, chosen with reference to Goethe-Institut's Start Deutsch 1 word list; one line per word, format explained at the top). The server matches it to dictionary entries when first asked, so after editing the list, deploying is enough. Against the November 2026 dump, 755 of its 771 lines match, all with a recording and 357 with an example. The 16 that don't are words Wiktionary only files as a form of another word, which the import skips ("der Lehrer", "der Fahrer", "die Partnerin", "möchten", "besser"…), and combinations like "zu sein". English search uses an index the migration creates.
+
 ## AI (optional)
 
 Put `GROQ_API_KEY` (and optionally `GROQ_BACKUP_API_KEY` and `GEMINI_API_KEY`) in `backend/.env`, never in the app. With no keys, everything except AI features works. Providers are tried in order (Groq, the backup Groq key, then Gemini); one that is rate limited, down or gives an unusable answer is skipped for that request, and one with a rejected key, no credit or a retired model is left alone for ten minutes and logged. `GET /ai/quota` shows what is left today. Limits, model names and provider order are all settings; see `backend/.env.example`. Daily limits reset at midnight UTC.

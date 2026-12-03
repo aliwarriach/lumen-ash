@@ -11,7 +11,7 @@ export type CommunityMe = Schemas["CommunityMeOut"];
 /** Page size for the latest messages and for "load older". */
 export const PAGE_SIZE = 50;
 
-// Not kept on the phone: the app only saves `reviews` and `dashboard` (see app/_layout.tsx), so the
+// Not kept on the phone: "community" is not among the saved queries (see api/offline.ts), so the
 // chat and the person's name are fetched fresh and sign-out has nothing to clear.
 const meKey = ["community", "me"] as const;
 

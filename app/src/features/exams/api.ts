@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -55,12 +55,14 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
   unknown: "Not enough information",
 };
 
+export const examsQuery = queryOptions({
+  queryKey: keys.list,
+  queryFn: async () =>
+    unwrap(await api.GET("/exams", { params: { query: { tz: deviceTimezone() } } })),
+});
+
 export function useExams() {
-  return useQuery({
-    queryKey: keys.list,
-    queryFn: async () =>
-      unwrap(await api.GET("/exams", { params: { query: { tz: deviceTimezone() } } })),
-  });
+  return useQuery(examsQuery);
 }
 
 export function useExam(id: string) {

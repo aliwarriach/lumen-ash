@@ -17,14 +17,14 @@ export default function SentenceLesson() {
   const save = useSaveLessonResult(id);
   const [unsaved, setUnsaved] = useState(0);
 
-  if (lesson.isPending) {
+  if (!lesson.data && !lesson.isError) {
     return (
       <Centered>
         <ActivityIndicator />
       </Centered>
     );
   }
-  if (lesson.isError) {
+  if (!lesson.data) {
     return (
       <Centered>
         <ErrorText error={lesson.error} />

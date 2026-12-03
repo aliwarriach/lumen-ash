@@ -1,7 +1,18 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ARRAY, DateTime, ForeignKey, Identity, Index, String, Text, func
+from sqlalchemy import (
+    ARRAY,
+    ColumnElement,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -43,6 +54,20 @@ class DictionaryEntry(Base):
     imported_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+def meanings_vector(meanings: object) -> ColumnElement[str]:
+    """The words of an entry's English meanings, as the search index holds them. "simple": no
+    stemming and no stop words, so "where" and "very" can be searched."""
+    return func.to_tsvector(text("'simple'"), func.dictionary_meanings_text(meanings))
+
+
+# English search. `dictionary_meanings_text` is created by the migration that adds this index.
+Index(
+    "ix_dictionary_entries_meanings",
+    meanings_vector(DictionaryEntry.__table__.c.meanings),
+    postgresql_using="gin",
+)
 
 
 class DictionaryForm(Base):

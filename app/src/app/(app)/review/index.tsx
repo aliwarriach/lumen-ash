@@ -7,6 +7,7 @@ import { useOutboxSync, usePendingReviews, useReviewQueue } from "@/features/rev
 import { Check, ChevronRight, Dumbbell, Hand, ICON, PartyPopper, Rocket, ThumbsUp, type Icon } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, ErrorText, IconLabel, ProgressBar } from "@/ui/components";
 import { Glass } from "@/ui/glass";
 import { type Accent, type Palette, makeStyles, space, TOUCH, useTheme } from "@/ui/theme";
@@ -59,6 +60,7 @@ export default function Review() {
         />
       }
     >
+      <SavedNote queries={[queue, progress]} />
       {/* Today's cards stay first: spaced repetition is what makes words stick. */}
       <Glass>
         <View style={styles.cardsRow}>
@@ -75,7 +77,7 @@ export default function Review() {
           </View>
           {cards > 0 && <Button label="Start" onPress={() => router.push("/review/session")} />}
         </View>
-        {queue.isError && <ErrorText error={queue.error} />}
+        {!q && queue.isError && <ErrorText error={queue.error} />}
       </Glass>
 
       {pending > 0 && (
@@ -87,8 +89,8 @@ export default function Review() {
         </Card>
       )}
 
-      {progress.isPending && <ActivityIndicator color={colors.primary} />}
-      {progress.isError && <ErrorText error={progress.error} />}
+      {!p && !progress.isError && <ActivityIndicator color={colors.primary} />}
+      {!p && progress.isError && <ErrorText error={progress.error} />}
       {p && (
         <>
           <View style={styles.hero}>

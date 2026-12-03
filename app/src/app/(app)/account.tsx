@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { api } from "@/api/client";
@@ -27,6 +28,7 @@ export default function Account() {
 
   const ai = useAiQuota();
   const reminder = useReminder();
+  const [signOutFailed, setSignOutFailed] = useState(false);
 
   return (
     <FormScroll contentContainerStyle={styles.page}>
@@ -80,10 +82,15 @@ export default function Account() {
         label="Sign out"
         variant="secondary"
         onPress={async () => {
+          setSignOutFailed(false);
           await flushOutbox(); // upload answers saved on the phone before they're cleared
-          await supabase.auth.signOut();
+          const { error } = await supabase.auth.signOut();
+          setSignOutFailed(error !== null);
         }}
       />
+      {signOutFailed && (
+        <ErrorText error={new Error("Couldn't sign out. Check your connection and try again.")} />
+      )}
     </FormScroll>
   );
 }

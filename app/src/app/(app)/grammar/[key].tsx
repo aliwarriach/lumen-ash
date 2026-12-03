@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator } from "react-native";
 
+import { useFresh } from "@/api/useFresh";
 import { useChapters } from "@/features/course/api";
 import { EvidenceLine } from "@/features/grammar/EvidenceLine";
 import {
@@ -17,6 +18,7 @@ import { aboutGrammar } from "@/features/community/ask";
 import { useMistakeStyles } from "@/features/mistakes/MistakeRow";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, MultiChips, Pill, SectionTitle } from "@/ui/components";
 import { makeStyles, space, useTheme } from "@/ui/theme";
 
@@ -28,15 +30,17 @@ export default function PatternDetail() {
   const pattern = usePattern(key);
   const chapters = useChapters();
   const setChapters = useSetPatternChapters(key);
+  // Ticking a chapter saves the whole list, so it must not start from an old saved copy.
+  const fresh = useFresh(pattern);
 
-  if (pattern.isPending) {
+  if (!pattern.data && !pattern.isError) {
     return (
       <Centered>
         <ActivityIndicator color={colors.primary} />
       </Centered>
     );
   }
-  if (pattern.isError) {
+  if (!pattern.data) {
     return (
       <Centered>
         <ErrorText error={pattern.error} />
@@ -58,6 +62,7 @@ export default function PatternDetail() {
     <>
       <Stack.Screen options={{ title: p.title }} />
       <FormScroll contentContainerStyle={styles.page}>
+        <SavedNote queries={[pattern]} />
         <Card glass>
           <Pill label={CATEGORY_LABELS[p.category]} accent={{ fg: colors.muted, bg: colors.well }} />
           <Text style={styles.title} accessibilityRole="header">
@@ -110,7 +115,7 @@ export default function PatternDetail() {
           ))}
         </Card>
 
-        {chapters.data && chapters.data.length > 0 && (
+        {fresh && chapters.data && chapters.data.length > 0 && (
           <Card>
             <MultiChips
               label="In my course"

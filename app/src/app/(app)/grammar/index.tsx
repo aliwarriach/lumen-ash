@@ -14,6 +14,7 @@ import {
 import { useMistakeSummary } from "@/features/mistakes/api";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
+import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, ErrorText, SectionTitle } from "@/ui/components";
 import { ArrowRight, ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
@@ -38,6 +39,7 @@ export default function Grammar() {
       contentContainerStyle={styles.page}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
     >
+      <SavedNote queries={[weak, patterns, summary]} />
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button label="Log a mistake" onPress={() => router.push("/mistakes/new")} />
@@ -52,10 +54,8 @@ export default function Grammar() {
       </View>
 
       <SectionTitle>Weakest right now</SectionTitle>
-      {weak.isPending ? (
-        <ActivityIndicator color={colors.primary} />
-      ) : weak.isError ? (
-        <ErrorText error={weak.error} />
+      {!weak.data ? (
+        weak.isError ? <ErrorText error={weak.error} /> : <ActivityIndicator color={colors.primary} />
       ) : weak.data.length === 0 ? (
         <Card>
           <Text style={styles.body}>No weak spots in the last 30 days.</Text>
@@ -69,7 +69,7 @@ export default function Grammar() {
       )}
 
       <SectionTitle>All A1 grammar, in book order</SectionTitle>
-      {patterns.isError && <ErrorText error={patterns.error} />}
+      {!patterns.data && patterns.isError && <ErrorText error={patterns.error} />}
       {patterns.data?.map((p, i, all) => (
         <View key={p.key} style={styles.group}>
           {(i === 0 || all[i - 1].book_chapter !== p.book_chapter) && (

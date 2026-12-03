@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
@@ -68,12 +68,16 @@ const keys = {
   practice: (key: string) => ["grammar", "practice", key] as const,
 };
 
-export function usePatterns(chapterId?: string) {
-  return useQuery({
+export function patternsQuery(chapterId?: string) {
+  return queryOptions({
     queryKey: keys.patterns(chapterId),
     queryFn: async () =>
       unwrap(await api.GET("/grammar/patterns", { params: { query: { chapter_id: chapterId } } })),
   });
+}
+
+export function usePatterns(chapterId?: string) {
+  return useQuery(patternsQuery(chapterId));
 }
 
 export function usePattern(key: PatternKey) {
@@ -84,11 +88,13 @@ export function usePattern(key: PatternKey) {
   });
 }
 
+export const weakPatternsQuery = queryOptions({
+  queryKey: keys.weak,
+  queryFn: async () => unwrap(await api.GET("/grammar/weak", { params: { query: { limit: 5 } } })),
+});
+
 export function useWeakPatterns() {
-  return useQuery({
-    queryKey: keys.weak,
-    queryFn: async () => unwrap(await api.GET("/grammar/weak", { params: { query: { limit: 5 } } })),
-  });
+  return useQuery(weakPatternsQuery);
 }
 
 export function useSetPatternChapters(key: PatternKey) {
@@ -105,7 +111,7 @@ export function useSetPatternChapters(key: PatternKey) {
   });
 }
 
-/** The fixed exercises for one pattern. They never change, so they are kept for the session. */
+/** The fixed exercises for one pattern. They never change while the app runs. */
 export function usePracticeSet(key: PatternKey) {
   return useQuery({
     queryKey: keys.practice(key),

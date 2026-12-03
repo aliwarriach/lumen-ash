@@ -74,14 +74,14 @@ export default function Player() {
   const chapter = useChapter(chapterId);
   const resource = chapter.data?.resources.find((r) => r.id === id);
 
-  if (chapter.isPending) {
+  if (!chapter.data && !chapter.isError) {
     return (
       <Centered>
         <ActivityIndicator color={colors.primary} />
       </Centered>
     );
   }
-  if (chapter.isError) {
+  if (!chapter.data) {
     return (
       <Centered>
         <ErrorText error={chapter.error} />

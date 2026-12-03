@@ -159,6 +159,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dictionary/a1": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A1 Words
+         * @description The A1 words in alphabetical order, from `offset`, and where each letter begins.
+         */
+        get: operations["a1_words_dictionary_a1_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dictionary/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description The whole dictionary, the likeliest answers first, which are mostly A1 words.
+         */
+        get: operations["search_dictionary_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dictionary/entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dictionary Word
+         * @description Everything the dictionary holds about one word.
+         */
+        get: operations["dictionary_word_dictionary_entry_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/words": {
         parameters: {
             query?: never;
@@ -983,6 +1043,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** A1LetterOut */
+        A1LetterOut: {
+            /** Letter */
+            letter: string;
+            /** Offset */
+            offset: number;
+        };
+        /** A1PageOut */
+        A1PageOut: {
+            /** Items */
+            items: components["schemas"]["DictionaryListItemOut"][];
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+            /** Next Offset */
+            next_offset: number | null;
+            /** Letters */
+            letters: components["schemas"]["A1LetterOut"][];
+            /**
+             * Attribution
+             * @default Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org
+             */
+            attribution: string;
+        };
         /**
          * Article
          * @enum {string}
@@ -1625,6 +1710,52 @@ export interface components {
             example_en: string | null;
             /** Wiktionary Url */
             wiktionary_url: string;
+        };
+        /** DictionaryListItemOut */
+        DictionaryListItemOut: {
+            /** Key */
+            key: string;
+            /** Lemma */
+            lemma: string;
+            kind: components["schemas"]["WordKind"];
+            article: components["schemas"]["Article"] | null;
+            /** Plural */
+            plural: string | null;
+            /** Plural Only */
+            plural_only: boolean;
+            /** Meaning */
+            meaning: string;
+            /** Audio Url */
+            audio_url: string | null;
+            /** In A1 */
+            in_a1: boolean;
+            /** Saved Word Id */
+            saved_word_id: string | null;
+        };
+        /** DictionarySearchOut */
+        DictionarySearchOut: {
+            /** Items */
+            items: components["schemas"]["DictionaryListItemOut"][];
+            /** Next Offset */
+            next_offset: number | null;
+            /**
+             * Attribution
+             * @default Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org
+             */
+            attribution: string;
+        };
+        /** DictionaryWordOut */
+        DictionaryWordOut: {
+            entry: components["schemas"]["DictionaryEntryOut"];
+            /** In A1 */
+            in_a1: boolean;
+            /** Saved Word Id */
+            saved_word_id: string | null;
+            /**
+             * Attribution
+             * @default Word data from Wiktionary (CC BY-SA 4.0), via kaikki.org
+             */
+            attribution: string;
         };
         /** EvidenceOut */
         EvidenceOut: {
@@ -2984,6 +3115,11 @@ export interface components {
              */
             message: string | null;
         };
+        /**
+         * SearchLanguage
+         * @enum {string}
+         */
+        SearchLanguage: "de" | "en";
         /** SectionIn */
         SectionIn: {
             skill: components["schemas"]["Skill"];
@@ -3723,6 +3859,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LookupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    a1_words_dictionary_a1_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["A1PageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_dictionary_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                lang?: components["schemas"]["SearchLanguage"];
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionarySearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dictionary_word_dictionary_entry_get: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionaryWordOut"];
                 };
             };
             /** @description Validation Error */

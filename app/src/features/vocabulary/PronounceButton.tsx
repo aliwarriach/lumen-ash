@@ -12,6 +12,8 @@ type Props = {
   text: string;
   /** A native-speaker recording from Wikimedia Commons, if the dictionary had one. */
   audioUrl?: string | null;
+  /** Play the recording or nothing: the Dictionary never uses the phone's voice. */
+  recordingOnly?: boolean;
 };
 
 /** Speaks with an installed German voice if there is one; says so in the log if there is none. */
@@ -38,13 +40,14 @@ async function speakGerman(text: string) {
  * Plays the real recording when it has loaded, otherwise the phone's German voice, so a tap always
  * makes a sound. The label says which one you will hear.
  */
-export function PronounceButton({ text, audioUrl }: Props) {
+export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props) {
   const colors = useTheme();
   const styles = useStyles();
   // downloadFirst: fetch the whole (tiny) recording before playing, instead of streaming it.
   const player = useAudioPlayer(audioUrl ?? null, { downloadFirst: true });
   const status = useAudioPlayerStatus(player);
   const hasRecording = audioUrl != null && status.isLoaded;
+  const waiting = recordingOnly && !hasRecording;
 
   // Development only: why a recording does or doesn't load.
   useEffect(() => {
@@ -77,11 +80,13 @@ export function PronounceButton({ text, audioUrl }: Props) {
       accessibilityRole="button"
       accessibilityLabel={`Pronounce ${text}`}
       onPress={speak}
+      disabled={waiting}
+      accessibilityState={{ disabled: waiting }}
       android_ripple={{ color: colors.divider }}
       style={styles.button}
     >
       <Volume2 size={ICON.inline} color={colors.onPrimaryContainer} />
-      <Text style={styles.label}>{hasRecording ? "Native speaker" : "Phone voice"}</Text>
+      <Text style={styles.label}>{hasRecording ? "Native speaker" : waiting ? "Loading recording…" : "Phone voice"}</Text>
     </Pressable>
   );
 }
