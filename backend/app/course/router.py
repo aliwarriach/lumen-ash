@@ -10,8 +10,9 @@ from sqlalchemy.orm import selectinload
 from app.core.auth import CurrentUserDep
 from app.core.database import SessionDep
 from app.course.import_links import seed_new_learner
-from app.course.models import Chapter, ChapterResource
+from app.course.models import Book, Chapter, ChapterResource, guess_book
 from app.course.schemas import (
+    BookProgress,
     ChapterCreate,
     ChapterOut,
     ChapterProgress,
@@ -54,6 +55,18 @@ def _progress(total: int, completed: int) -> ChapterProgress:
     return ChapterProgress(total=total, completed=completed, status=state)
 
 
+def _book_progress(resources: list[ChapterResource], book: Book) -> ChapterProgress:
+    mine = [r for r in resources if r.book == book]
+    return _progress(len(mine), sum(1 for r in mine if r.completed_at is not None))
+
+
+def _books(resources: list[ChapterResource]) -> BookProgress:
+    return BookProgress(
+        kursbuch=_book_progress(resources, Book.KURSBUCH),
+        uebungsbuch=_book_progress(resources, Book.UEBUNGSBUCH),
+    )
+
+
 async def _word_counts(
     session: SessionDep, user_id: UUID, chapter_ids: list[UUID]
 ) -> dict[UUID, WordCounts]:
@@ -81,6 +94,7 @@ async def _chapter_out(session: SessionDep, chapter: Chapter) -> ChapterOut:
         topics=chapter.topics,
         notes=chapter.notes,
         progress=_progress(len(chapter.resources), done),
+        books=_books(chapter.resources),
         words=counts.get(chapter.id, WordCounts()),
         resources=[ResourceOut.model_validate(r) for r in chapter.resources],
     )
@@ -120,29 +134,29 @@ async def _get_resource(session: SessionDep, user_id: UUID, resource_id: UUID) -
 async def list_chapters(user: CurrentUserDep, session: SessionDep) -> list[ChapterSummaryOut]:
     """The course map: every chapter with its progress."""
     await seed_new_learner(session, user.id)  # a brand-new account starts with the course
-    rows = await session.execute(
-        select(
-            Chapter,
-            func.count(ChapterResource.id),
-            func.count(ChapterResource.completed_at),
+    chapters = (
+        await session.scalars(
+            select(Chapter)
+            .where(Chapter.user_id == user.id)
+            .options(selectinload(Chapter.resources))
+            .order_by(Chapter.number)
         )
-        .outerjoin(ChapterResource, ChapterResource.chapter_id == Chapter.id)
-        .where(Chapter.user_id == user.id)
-        .group_by(Chapter.id)
-        .order_by(Chapter.number)
-    )
-    chapters = rows.all()
-    counts = await _word_counts(session, user.id, [c.id for c, _, _ in chapters])
+    ).all()
+    counts = await _word_counts(session, user.id, [c.id for c in chapters])
     return [
         ChapterSummaryOut(
             id=chapter.id,
             number=chapter.number,
             title=chapter.title,
             topics=chapter.topics,
-            progress=_progress(total, completed),
+            progress=_progress(
+                len(chapter.resources),
+                sum(1 for r in chapter.resources if r.completed_at is not None),
+            ),
+            books=_books(chapter.resources),
             words=counts.get(chapter.id, WordCounts()),
         )
-        for chapter, total, completed in chapters
+        for chapter in chapters
     ]
 
 
@@ -199,6 +213,7 @@ async def create_resource(
         user_id=user.id,
         chapter_id=chapter.id,
         kind=body.kind,
+        book=body.book or guess_book(body.kind, body.title, body.reference),
         title=body.title,
         reference=body.reference,
         url=str(body.url) if body.url else None,

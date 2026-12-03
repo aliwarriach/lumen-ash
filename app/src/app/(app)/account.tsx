@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import { remainingText, useAiQuota } from "@/features/ai/api";
+import { OfflineStatus } from "@/features/dictionary/OfflineStatus";
 import { flushOutbox } from "@/features/review/outbox";
 import { formatTime, useReminder } from "@/features/reminders/reminder";
 import { supabase } from "@/lib/supabase";
@@ -38,6 +39,14 @@ export default function Account() {
           label="Server"
           value={db.isPending ? "Checking…" : db.isSuccess ? "Connected" : "Unreachable"}
         />
+      </Card>
+      <Card>
+        <Text style={styles.heading}>Offline dictionary</Text>
+        <Text style={styles.label}>
+          The dictionary and A1 pronunciations download once (about 40 MB) and take about 100 MB on
+          this phone.
+        </Text>
+        <OfflineStatus />
       </Card>
       <Card>
         <Text style={styles.heading}>AI help today</Text>

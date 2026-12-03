@@ -7,6 +7,7 @@ import { usePreload } from "@/api/preload";
 import { useWarmServer } from "@/api/warm";
 import { UsernameGate } from "@/features/account/UsernameGate";
 import { useCommunityMe } from "@/features/community/api";
+import { useDictionaryDownload } from "@/features/dictionary/download";
 import { useTaskReminderSync } from "@/features/capture/reminders";
 import { Backdrop } from "@/ui/glass";
 import { FONT_FAMILY, useTheme } from "@/ui/theme";
@@ -25,6 +26,8 @@ export default function AppLayout() {
   useWarmServer();
   // Fetch the main screens in the background, so they are saved on the phone for next time.
   usePreload();
+  // Save the dictionary and the A1 recordings on the phone, a piece at a time.
+  useDictionaryDownload();
   // Everyone needs a username. Only a loaded answer of "none yet" blocks the app: if the check
   // fails (offline), the person still gets in, because saved screens work offline.
   const me = useCommunityMe();
@@ -61,6 +64,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="account" options={{ title: "Account and reminder" }} />
+      <Stack.Screen name="books/[book]" options={{ title: "Book" }} />
       <Stack.Screen name="chapters/new" options={{ title: "New chapter", presentation: "modal" }} />
       <Stack.Screen name="chapters/[id]/index" options={{ title: "Chapter" }} />
       <Stack.Screen

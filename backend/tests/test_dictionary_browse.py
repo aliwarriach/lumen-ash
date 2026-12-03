@@ -140,3 +140,30 @@ def test_a_word_says_whether_it_is_saved_and_can_be_saved(
         created.json()["id"]
     ]
     assert client.get("/dictionary/entry", params={"key": "nein|x|0|1"}).status_code == 404
+
+
+def test_the_phone_downloads_the_dictionary_page_by_page(
+    client: TestClient, as_user: SwitchUser, db: Engine
+) -> None:
+    seed(db)
+    info = client.get("/dictionary/pack").json()
+
+    entries: list[dict[str, Any]] = []
+    after: int | None = 0
+    while after is not None:
+        page = client.get("/dictionary/pack/entries", params={"after": after, "limit": 3}).json()
+        entries += page["entries"]
+        after = page["next_after"]
+
+    assert info["entries"] == len(entries) == 8
+    assert [e["id"] for e in entries] == sorted({e["id"] for e in entries})
+    gehen = next(e for e in entries if e["lemma"] == "gehen")
+    assert (gehen["forms"], gehen["a1"], gehen["kind"]) == (["gingst"], 2, "verb")
+    assert next(e for e in entries if e["lemma"] == "Haus")["a1"] is None
+
+    # The same dictionary keeps its version; a changed one gets a new one.
+    assert client.get("/dictionary/pack").json() == info
+    add(db, "Tisch", "noun", ["table"])
+    assert client.get("/dictionary/pack").json()["version"] != info["version"]
+    big = client.get("/dictionary/pack/entries")
+    assert big.headers["content-encoding"] == "gzip"

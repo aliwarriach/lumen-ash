@@ -219,6 +219,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dictionary/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pack Info
+         * @description Which dictionary there is to download.
+         */
+        get: operations["pack_info_dictionary_pack_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dictionary/pack/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pack Entries
+         * @description The next entries after this id, with their inflected forms.
+         */
+        get: operations["pack_entries_dictionary_pack_entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/words": {
         parameters: {
             query?: never;
@@ -1091,6 +1131,17 @@ export interface components {
          */
         BlankRule: "capital" | "lower" | "any";
         /**
+         * Book
+         * @description The two books of the course. Every resource belongs to one of them.
+         * @enum {string}
+         */
+        Book: "kursbuch" | "uebungsbuch";
+        /** BookProgress */
+        BookProgress: {
+            kursbuch: components["schemas"]["ChapterProgress"];
+            uebungsbuch: components["schemas"]["ChapterProgress"];
+        };
+        /**
          * CardType
          * @enum {string}
          */
@@ -1142,6 +1193,7 @@ export interface components {
             /** Topics */
             topics: string[];
             progress: components["schemas"]["ChapterProgress"];
+            books: components["schemas"]["BookProgress"];
             words: components["schemas"]["WordCounts"];
             /** Notes */
             notes: string | null;
@@ -1223,6 +1275,7 @@ export interface components {
             /** Topics */
             topics: string[];
             progress: components["schemas"]["ChapterProgress"];
+            books: components["schemas"]["BookProgress"];
             words: components["schemas"]["WordCounts"];
         };
         /** ChapterUpdate */
@@ -2279,6 +2332,55 @@ export interface components {
              */
             week: string[];
         };
+        /** PackEntryOut */
+        PackEntryOut: {
+            /** Key */
+            key: string;
+            /** Lemma */
+            lemma: string;
+            /** Pos */
+            pos: string;
+            kind: components["schemas"]["WordKind"];
+            /** Articles */
+            articles: components["schemas"]["Article"][];
+            /** Plurals */
+            plurals: string[];
+            /** Plural Only */
+            plural_only: boolean;
+            /** Meanings */
+            meanings: string[];
+            /** Ipa */
+            ipa: string | null;
+            /** Audio Url */
+            audio_url: string | null;
+            verb_forms: components["schemas"]["VerbForms"] | null;
+            /** Example De */
+            example_de: string | null;
+            /** Example En */
+            example_en: string | null;
+            /** Wiktionary Url */
+            wiktionary_url: string;
+            /** Id */
+            id: number;
+            /** A1 */
+            a1: number | null;
+            /** Forms */
+            forms: string[];
+        };
+        /** PackInfoOut */
+        PackInfoOut: {
+            /** Version */
+            version: string;
+            /** Entries */
+            entries: number;
+        };
+        /** PackPageOut */
+        PackPageOut: {
+            /** Entries */
+            entries: components["schemas"]["PackEntryOut"][];
+            /** Next After */
+            next_after: number | null;
+        };
         /** PartOut */
         PartOut: {
             /** Name */
@@ -2740,6 +2842,7 @@ export interface components {
         /** ResourceCreate */
         ResourceCreate: {
             kind: components["schemas"]["ResourceKind"];
+            book?: components["schemas"]["Book"] | null;
             /** Title */
             title: string;
             /** Reference */
@@ -2765,6 +2868,7 @@ export interface components {
              */
             chapter_id: string;
             kind: components["schemas"]["ResourceKind"];
+            book: components["schemas"]["Book"];
             /** Title */
             title: string;
             /** Reference */
@@ -3956,6 +4060,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DictionaryWordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pack_info_dictionary_pack_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackInfoOut"];
+                };
+            };
+        };
+    };
+    pack_entries_dictionary_pack_entries_get: {
+        parameters: {
+            query?: {
+                after?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackPageOut"];
                 };
             };
             /** @description Validation Error */

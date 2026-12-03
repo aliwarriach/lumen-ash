@@ -2,8 +2,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { RESOURCE_KINDS, useCreateResource, type ResourceKind } from "@/features/course/api";
-import { Button, ErrorText, Field } from "@/ui/components";
+import {
+  BOOKS,
+  RESOURCE_KINDS,
+  parseBook,
+  useCreateResource,
+  type Book,
+  type ResourceKind,
+} from "@/features/course/api";
+import { Button, Chips, ErrorText, Field } from "@/ui/components";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
@@ -11,18 +18,29 @@ import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
 export default function AddResource() {
   const styles = useStyles();
   const colors = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; book?: string }>();
+  const { id } = params;
   const create = useCreateResource(id);
   const [kind, setKind] = useState<ResourceKind>("book_page");
   const [title, setTitle] = useState("");
   const [reference, setReference] = useState("");
   const [url, setUrl] = useState("");
+  const [chosenBook, setBook] = useState<Book | null>(null);
+  // Until one is picked: the book this was opened from, else the one the type suggests.
+  const book =
+    chosenBook ?? parseBook(params.book) ?? (kind === "workbook_exercise" ? "uebungsbuch" : "kursbuch");
 
   const trimmedUrl = url.trim();
   const urlOk = trimmedUrl === "" || /^https?:\/\/\S+$/i.test(trimmedUrl);
 
   return (
     <FormScroll contentContainerStyle={styles.form}>
+      <Chips
+        label="Book"
+        options={BOOKS.map((b) => ({ value: b.book, label: b.label }))}
+        selected={book}
+        onSelect={setBook}
+      />
       <View style={styles.kinds}>
         {RESOURCE_KINDS.map((k) => (
           <Pressable
@@ -64,6 +82,7 @@ export default function AddResource() {
           create.mutate(
             {
               kind,
+              book,
               title: title.trim(),
               reference: reference.trim() || null,
               url: trimmedUrl || null,

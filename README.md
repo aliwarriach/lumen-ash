@@ -36,6 +36,8 @@ It runs in one transaction and is safe to re-run. Word data is CC BY-SA (Wiktion
 
 Shows the A1 words in alphabetical order and searches the whole dictionary in German or English. Which words count as A1 is the list in [backend/app/dictionary/data/a1_words.txt](backend/app/dictionary/data/a1_words.txt) (headwords only, chosen with reference to Goethe-Institut's Start Deutsch 1 word list; one line per word, format explained at the top). The server matches it to dictionary entries when first asked, so after editing the list, deploying is enough. Against the November 2026 dump, 755 of its 771 lines match, all with a recording and 357 with an example. The 16 that don't are words Wiktionary only files as a form of another word, which the import skips ("der Lehrer", "der Fahrer", "die Partnerin", "möchten", "besser"…), and combinations like "zu sein". English search uses an index the migration creates.
 
+**Offline.** After sign-in the app saves the whole dictionary on the phone (`GET /dictionary/pack`, then `/dictionary/pack/entries` a page at a time) into its own SQLite database, then the A1 pronunciation files from Wikimedia Commons. It runs while the app is open and carries on from the last finished page or file next time. Once complete, the Dictionary reads from the phone; until then it asks the server. A new import or a changed A1 list gives a new version, which downloads again while the old copy keeps working. Every fresh install reads the whole dictionary from the database, which counts against Supabase's monthly transfer allowance.
+
 ## AI (optional)
 
 Put `GROQ_API_KEY` (and optionally `GROQ_BACKUP_API_KEY` and `GEMINI_API_KEY`) in `backend/.env`, never in the app. With no keys, everything except AI features works. Providers are tried in order (Groq, the backup Groq key, then Gemini); one that is rate limited, down or gives an unusable answer is skipped for that request, and one with a rejected key, no credit or a retired model is left alone for ten minutes and logged. `GET /ai/quota` shows what is left today. Limits, model names and provider order are all settings; see `backend/.env.example`. Daily limits reset at midnight UTC.
@@ -56,7 +58,7 @@ Open **Today → ⋮ menu → Class tasks from WhatsApp → Add from a message**
 
 ## Allango audio and video
 
-In a chapter, add a resource with its Allango link (Add resource). Resources with a secure link show **Play**: the page opens inside the app, with the exercise's title, a done tick and an answer box underneath. Only the link is stored; the audio and video are Allango's own player. The page can move around its own site, other sites open in your browser, and **Open in browser** is always there if Allango refuses to load in the app.
+The **Course** tab has two books, **Kursbuch** and **Übungsbuch**: pick one, then a chapter, to see that book's links. In a chapter, add a resource with its Allango link (Add resource). Resources with a secure link show **Play**: the page opens inside the app, with the exercise's title, a done tick and an answer box underneath. Only the link is stored; the audio and video are Allango's own player. The page can move around its own site, other sites open in your browser, and **Open in browser** is always there if Allango refuses to load in the app.
 
 ## Exercise scanner
 

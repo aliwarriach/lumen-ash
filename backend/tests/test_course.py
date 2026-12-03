@@ -229,3 +229,26 @@ def test_workbook_items_are_labelled_as_workbook_pages(
     references = {r["reference"] for r in resources}
     assert "S. 17" in references  # the textbook
     assert "AB S. 91" in references  # the workbook, same page numbers further on
+    assert {(r["reference"].startswith("AB "), r["book"]) for r in resources} == {
+        (False, "kursbuch"),
+        (True, "uebungsbuch"),
+    }
+
+
+def test_each_book_has_its_own_progress(client: TestClient, as_user: SwitchUser) -> None:
+    chapter = create_chapter(client)
+    textbook = add_resource(client, chapter["id"])
+    marked = add_resource(client, chapter["id"], reference="AB S. 91")
+    chosen = add_resource(client, chapter["id"], book="uebungsbuch")
+    assert [r["book"] for r in (textbook, marked, chosen)] == [
+        "kursbuch",
+        "uebungsbuch",
+        "uebungsbuch",
+    ]
+
+    set_completed(client, textbook["id"], True)
+
+    listed = client.get("/chapters").json()[0]["books"]
+    assert listed["kursbuch"] == {"total": 1, "completed": 1, "status": "completed"}
+    assert listed["uebungsbuch"] == {"total": 2, "completed": 0, "status": "not_started"}
+    assert client.get(f"/chapters/{chapter['id']}").json()["books"] == listed

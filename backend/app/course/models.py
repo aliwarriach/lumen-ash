@@ -26,6 +26,22 @@ class ResourceKind(StrEnum):
     OTHER = "other"
 
 
+class Book(StrEnum):
+    """The two books of the course. Every resource belongs to one of them."""
+
+    KURSBUCH = "kursbuch"
+    UEBUNGSBUCH = "uebungsbuch"
+
+
+def guess_book(kind: ResourceKind, title: str, reference: str | None) -> Book:
+    """The book of a resource nobody named one for. Workbook items are marked "AB"
+    (Arbeitsbuch) in the title or page reference."""
+    marked = title.startswith("AB ") or (reference or "").startswith("AB ")
+    if kind == ResourceKind.WORKBOOK_EXERCISE or marked:
+        return Book.UEBUNGSBUCH
+    return Book.KURSBUCH
+
+
 class Chapter(OwnedMixin, Base):
     """One chapter of the learner's course, e.g. Kapitel 3 of Netzwerk neu A1."""
 
@@ -68,6 +84,17 @@ class ChapterResource(OwnedMixin, Base):
             values_callable=lambda kinds: [k.value for k in kinds],
             name="resource_kind",
         )
+    )
+    book: Mapped[Book] = mapped_column(
+        Enum(
+            Book,
+            native_enum=False,
+            create_constraint=True,
+            length=32,
+            values_callable=lambda books: [b.value for b in books],
+            name="resource_book",
+        ),
+        server_default=Book.KURSBUCH.value,
     )
     title: Mapped[str] = mapped_column(String(200))
     # Where to find it in the book, e.g. "S. 24, Ü 3".

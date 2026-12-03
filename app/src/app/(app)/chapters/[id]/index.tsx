@@ -1,9 +1,13 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Fragment } from "react";
 import { ActivityIndicator, Alert, Linking, Pressable, View } from "react-native";
 
 import {
+  BOOKS,
   STATUS_LABELS,
+  bookLabel,
   kindLabel,
+  parseBook,
   useChapter,
   useDeleteChapter,
   useDeleteResource,
@@ -26,7 +30,9 @@ import { makeStyles, radius, space, TOUCH, useTheme, type Accent } from "@/ui/th
 export default function ChapterDetail() {
   const colors = useTheme();
   const styles = useStyles();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; book?: string }>();
+  const { id } = params;
+  const book = parseBook(params.book);
   const chapter = useChapter(id);
   const deleteChapter = useDeleteChapter(id);
   const words = useWords({ chapterId: id });
@@ -49,7 +55,9 @@ export default function ChapterDetail() {
   }
 
   const c = chapter.data;
-  const { total, completed, status } = c.progress;
+  // Opened from a book, the page is about that book's links; from elsewhere it shows both.
+  const { total, completed, status } = book ? c.books[book] : c.progress;
+  const shown = BOOKS.filter((b) => !book || b.book === book);
   const statusAccent: Accent =
     status === "completed"
       ? colors.green
@@ -58,7 +66,7 @@ export default function ChapterDetail() {
         : { fg: colors.muted, bg: colors.well };
 
   function confirmDelete() {
-    Alert.alert(`Delete Kapitel ${c.number}?`, "Its resources will be deleted too.", [
+    Alert.alert(`Delete Kapitel ${c.number}?`, "Its resources in both books will be deleted too.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -70,7 +78,9 @@ export default function ChapterDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: `Kapitel ${c.number}` }} />
+      <Stack.Screen
+        options={{ title: book ? `${bookLabel(book)} · Kapitel ${c.number}` : `Kapitel ${c.number}` }}
+      />
       <FormScroll contentContainerStyle={styles.page}>
         <SavedNote queries={[chapter]} />
         <Card glass>
@@ -96,14 +106,21 @@ export default function ChapterDetail() {
 
         <AskCommunityButton attachment={() => aboutChapter(c)} />
 
-        <SectionTitle>Resources</SectionTitle>
-        {c.resources.length === 0 ? (
-          <Text style={styles.muted}>
-            Add book pages, Allango audio and video links, and workbook exercises.
-          </Text>
-        ) : (
-          c.resources.map((r) => <ResourceRow key={r.id} resource={r} />)
-        )}
+        {shown.map((b) => {
+          const resources = c.resources.filter((r) => r.book === b.book);
+          return (
+            <Fragment key={b.book}>
+              <SectionTitle>{b.label}</SectionTitle>
+              {resources.length === 0 ? (
+                <Text style={styles.muted}>
+                  No links for this chapter in the {b.label} yet. Add one with Add resource.
+                </Text>
+              ) : (
+                resources.map((r) => <ResourceRow key={r.id} resource={r} />)
+              )}
+            </Fragment>
+          );
+        })}
 
         <SectionTitle>
           Words{c.words.total ? ` · ${c.words.mastered} of ${c.words.total} mastered` : ""}
@@ -145,7 +162,7 @@ export default function ChapterDetail() {
         <Button
           label="Add resource"
           onPress={() =>
-            router.push({ pathname: "/chapters/[id]/add-resource", params: { id: c.id } })
+            router.push({ pathname: "/chapters/[id]/add-resource", params: { id: c.id, book } })
           }
         />
         <Button

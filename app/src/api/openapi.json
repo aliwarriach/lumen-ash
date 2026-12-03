@@ -694,6 +694,95 @@
         }
       }
     },
+    "/dictionary/pack": {
+      "get": {
+        "tags": [
+          "dictionary"
+        ],
+        "summary": "Pack Info",
+        "description": "Which dictionary there is to download.",
+        "operationId": "pack_info_dictionary_pack_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackInfoOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/dictionary/pack/entries": {
+      "get": {
+        "tags": [
+          "dictionary"
+        ],
+        "summary": "Pack Entries",
+        "description": "The next entries after this id, with their inflected forms.",
+        "operationId": "pack_entries_dictionary_pack_entries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 1000,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/words": {
       "get": {
         "tags": [
@@ -3661,6 +3750,31 @@
         ],
         "title": "BlankRule"
       },
+      "Book": {
+        "type": "string",
+        "enum": [
+          "kursbuch",
+          "uebungsbuch"
+        ],
+        "title": "Book",
+        "description": "The two books of the course. Every resource belongs to one of them."
+      },
+      "BookProgress": {
+        "properties": {
+          "kursbuch": {
+            "$ref": "#/components/schemas/ChapterProgress"
+          },
+          "uebungsbuch": {
+            "$ref": "#/components/schemas/ChapterProgress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kursbuch",
+          "uebungsbuch"
+        ],
+        "title": "BookProgress"
+      },
       "CardType": {
         "type": "string",
         "enum": [
@@ -3792,6 +3906,9 @@
           "progress": {
             "$ref": "#/components/schemas/ChapterProgress"
           },
+          "books": {
+            "$ref": "#/components/schemas/BookProgress"
+          },
           "words": {
             "$ref": "#/components/schemas/WordCounts"
           },
@@ -3821,6 +3938,7 @@
           "title",
           "topics",
           "progress",
+          "books",
           "words",
           "notes",
           "resources"
@@ -3989,6 +4107,9 @@
           "progress": {
             "$ref": "#/components/schemas/ChapterProgress"
           },
+          "books": {
+            "$ref": "#/components/schemas/BookProgress"
+          },
           "words": {
             "$ref": "#/components/schemas/WordCounts"
           }
@@ -4000,6 +4121,7 @@
           "title",
           "topics",
           "progress",
+          "books",
           "words"
         ],
         "title": "ChapterSummaryOut"
@@ -6950,6 +7072,197 @@
         ],
         "title": "OnTrackOut"
       },
+      "PackEntryOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "lemma": {
+            "type": "string",
+            "title": "Lemma"
+          },
+          "pos": {
+            "type": "string",
+            "title": "Pos"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WordKind"
+          },
+          "articles": {
+            "items": {
+              "$ref": "#/components/schemas/Article"
+            },
+            "type": "array",
+            "title": "Articles"
+          },
+          "plurals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Plurals"
+          },
+          "plural_only": {
+            "type": "boolean",
+            "title": "Plural Only"
+          },
+          "meanings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Meanings"
+          },
+          "ipa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ipa"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "verb_forms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerbForms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "example_de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example De"
+          },
+          "example_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example En"
+          },
+          "wiktionary_url": {
+            "type": "string",
+            "title": "Wiktionary Url"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "a1": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A1"
+          },
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "lemma",
+          "pos",
+          "kind",
+          "articles",
+          "plurals",
+          "plural_only",
+          "meanings",
+          "ipa",
+          "audio_url",
+          "verb_forms",
+          "example_de",
+          "example_en",
+          "wiktionary_url",
+          "id",
+          "a1",
+          "forms"
+        ],
+        "title": "PackEntryOut"
+      },
+      "PackInfoOut": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "entries"
+        ],
+        "title": "PackInfoOut"
+      },
+      "PackPageOut": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/PackEntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "next_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entries",
+          "next_after"
+        ],
+        "title": "PackPageOut"
+      },
       "PartOut": {
         "properties": {
           "name": {
@@ -8304,6 +8617,16 @@
           "kind": {
             "$ref": "#/components/schemas/ResourceKind"
           },
+          "book": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Book"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "type": "string",
             "maxLength": 200,
@@ -8372,6 +8695,9 @@
           "kind": {
             "$ref": "#/components/schemas/ResourceKind"
           },
+          "book": {
+            "$ref": "#/components/schemas/Book"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -8420,6 +8746,7 @@
           "id",
           "chapter_id",
           "kind",
+          "book",
           "title",
           "reference",
           "url",

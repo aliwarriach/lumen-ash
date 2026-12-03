@@ -23,7 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_sessionmaker
-from app.course.models import Chapter, ChapterResource, ResourceKind
+from app.course.models import Book, Chapter, ChapterResource, ResourceKind, guess_book
 
 BUNDLED_LIST = Path(__file__).parent / "data" / "allango_a1_links.txt"
 KINDS = {"audio": ResourceKind.AUDIO, "video": ResourceKind.VIDEO}
@@ -129,13 +129,15 @@ async def add_items(
             continue
         position = next_position.get(chapter.id, 0)
         next_position[chapter.id] = position + 1
+        book = guess_book(item.kind, item.title, None)
         session.add(
             ChapterResource(
                 user_id=user_id,
                 chapter_id=chapter.id,
                 kind=item.kind,
+                book=book,
                 title=item.title,
-                reference=f"{'AB ' if item.title.startswith('AB ') else ''}S. {item.page}",
+                reference=f"{'AB ' if book == Book.UEBUNGSBUCH else ''}S. {item.page}",
                 url=item.url,
                 position=position,
             )

@@ -25,7 +25,7 @@ The rules this project set itself: **recordings stay private, and no classmate d
 
 Supabase itself holds your login email and password hash.
 
-**On the phone (app-private storage)**: the saved sign-in, a copy of what the screens show (the Today plan, review queue, course, words, the dictionary pages you have opened, grammar, mistakes, sentence lessons, writing tasks and flagged corrections, tests, class tasks and progress; not the chat) so they open at once and can be read offline, thrown away after 3 days without use, review answers waiting to upload, ticks for listening/speaking, and the reminder settings. **Signing out removes all of it and cancels the scheduled reminders** *(checked in code)*. Android's cloud backup is off, so none of this is copied to a Google account *(checked: built manifest `allowBackup="false"`)*. Reminder notifications show the task title on the lock screen unless you hide notification content in Android settings.
+**On the phone (app-private storage)**: the saved sign-in, a copy of what the screens show (the Today plan, review queue, course, words, the dictionary pages you have opened, grammar, mistakes, sentence lessons, writing tasks and flagged corrections, tests, class tasks and progress; not the chat) so they open at once and can be read offline, thrown away after 3 days without use, review answers waiting to upload, ticks for listening/speaking, and the reminder settings. **Signing out removes all of it and cancels the scheduled reminders** *(checked in code)*. The offline dictionary and the A1 pronunciation files are also saved there; they are public data and stay after signing out. Android's cloud backup is off, so none of this is copied to a Google account *(checked: built manifest `allowBackup="false"`)*. Reminder notifications show the task title on the lock screen unless you hide notification content in Android settings.
 
 ## What leaves your server, and who gets it
 
@@ -34,6 +34,7 @@ Supabase itself holds your login email and password hash.
 | **Gemini / Groq** (AI) | The sentence to explain plus the grammar findings; or the class message text; or the exercise text you reviewed (Phase 11). Both with phone numbers, emails, links, @mentions, a "[time] Name:" prefix and names listed in `AI_REDACT_NAMES` replaced. Never your history, email or user id. | Explanations, practice, finding tasks |
 | **LanguageTool** (public API) | The sentence you wrote, redacted the same way; and the AI's filled-in answer sentences from the exercise scanner | Finding grammar mistakes |
 | **Sentry** (if you set `SENTRY_DSN`) | Error reports: a stack trace and the request's URL. **Not** the request body and **not** local variables | Noticing crashes |
+| **Wikimedia Commons** | A request for each pronunciation file (the A1 ones are fetched once, in the background; others when played). No account data. | Pronunciation |
 | **Supabase, Render** | Everything the app stores, in transit and at rest | Hosting |
 | **GitHub** | A **full nightly copy of the database**, kept 30 days as a workflow artifact | Backups |
 

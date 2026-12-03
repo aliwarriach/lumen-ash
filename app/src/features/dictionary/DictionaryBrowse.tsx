@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, View, type ScrollVi
 
 import { useA1Words, type A1Letter, type DictionaryListItem } from "@/features/dictionary/api";
 import { DictionaryRow } from "@/features/dictionary/DictionaryRow";
+import { OfflineStatus } from "@/features/dictionary/OfflineStatus";
 import { a1Rows, type A1Row } from "@/features/dictionary/rows";
 import { SavedNote } from "@/ui/SavedNote";
 import { Text } from "@/ui/Text";
@@ -71,6 +72,7 @@ export function DictionaryBrowse() {
           </Text>
           <Text style={styles.subtitle}>Goethe A1 list · A–Z</Text>
         </View>
+        <OfflineStatus hideWhenDone />
       </View>
 
       {letters.length > 0 && (

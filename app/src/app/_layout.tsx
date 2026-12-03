@@ -53,10 +53,10 @@ const persister = createAsyncStoragePersister({
 const persistOptions = {
   persister,
   maxAge: KEEP_FOR_MS,
-  // Change this whenever any saved response changes shape (v3: the dashboard gained
-  // on_track.week). Data saved under another buster is thrown away on start, so an old copy can
+  // Change this whenever any saved response changes shape (v4: chapters gained progress per
+  // book). Data saved under another buster is thrown away on start, so an old copy can
   // never be drawn by a screen that expects new fields, which would crash before it fetches again.
-  buster: "v3",
+  buster: "v4",
   dehydrateOptions: { shouldDehydrateQuery: shouldKeep, shouldDehydrateMutation: () => false },
 };
 

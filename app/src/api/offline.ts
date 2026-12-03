@@ -7,7 +7,8 @@ export const KEEP_FOR_MS = 3 * 24 * 60 * 60_000;
 
 /**
  * The first part of every query key that is saved. Left out on purpose: the chat and the person's
- * name in it, dictionary lookups and searches, the AI allowance and the server and permission checks.
+ * name in it, dictionary lookups and searches, the dictionary's own offline copy (kept in a database,
+ * see features/dictionary), the AI allowance and the server and permission checks.
  */
 export const KEPT_ROOTS = [
   "dashboard",

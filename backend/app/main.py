@@ -3,6 +3,7 @@ from typing import Any
 
 import sentry_sdk
 from fastapi import FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
@@ -18,6 +19,7 @@ from app.core.config import get_settings
 from app.course.router import router as course_router
 from app.dashboard.router import router as dashboard_router
 from app.dictionary.browse import router as dictionary_browse_router
+from app.dictionary.pack import router as dictionary_pack_router
 from app.dictionary.router import router as dictionary_router
 from app.exams.router import router as exams_router
 from app.grammar.router import router as grammar_router
@@ -68,10 +70,13 @@ def create_app() -> FastAPI:
         sentry_sdk.init(**sentry_options(settings.sentry_dsn, settings.environment))
 
     app = FastAPI(title="Lumen A1 Companion API", version="0.1.0")
+    # The dictionary download is tens of megabytes as plain text.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
     app.include_router(router)
     app.include_router(course_router)
     app.include_router(dictionary_router)
     app.include_router(dictionary_browse_router)
+    app.include_router(dictionary_pack_router)
     app.include_router(vocabulary_router)
     app.include_router(review_router)
     app.include_router(grammar_router)

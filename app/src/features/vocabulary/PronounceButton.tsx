@@ -1,8 +1,9 @@
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as Speech from "expo-speech";
 import { Pressable } from "react-native";
 
+import { localRecording } from "@/features/dictionary/recordings";
 import { ICON, Volume2 } from "@/ui/icons";
 import { Text } from "@/ui/Text";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
@@ -43,11 +44,21 @@ async function speakGerman(text: string) {
 export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props) {
   const colors = useTheme();
   const styles = useStyles();
+  // The copy saved on the phone (the A1 words) plays without a connection.
+  const saved = useMemo(() => (audioUrl ? localRecording(audioUrl) : null), [audioUrl]);
   // downloadFirst: fetch the whole (tiny) recording before playing, instead of streaming it.
-  const player = useAudioPlayer(audioUrl ?? null, { downloadFirst: true });
+  const player = useAudioPlayer(saved ?? audioUrl ?? null, { downloadFirst: saved === null });
   const status = useAudioPlayerStatus(player);
   const hasRecording = audioUrl != null && status.isLoaded;
   const waiting = recordingOnly && !hasRecording;
+  // A recording that hasn't arrived by now most likely can't: there is no connection.
+  const [slowUrl, setSlowUrl] = useState<string | null>(null);
+  const slow = slowUrl === audioUrl;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlowUrl(audioUrl ?? null), 8_000);
+    return () => clearTimeout(timer);
+  }, [waiting, audioUrl]);
 
   // Development only: why a recording does or doesn't load.
   useEffect(() => {
@@ -86,7 +97,7 @@ export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props
       style={styles.button}
     >
       <Volume2 size={ICON.inline} color={colors.onPrimaryContainer} />
-      <Text style={styles.label}>{hasRecording ? "Native speaker" : waiting ? "Loading recording…" : "Phone voice"}</Text>
+      <Text style={styles.label}>{hasRecording ? "Native speaker" : !waiting ? "Phone voice" : slow ? "Recording needs internet" : "Loading recording…"}</Text>
     </Pressable>
   );
 }

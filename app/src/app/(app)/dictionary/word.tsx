@@ -108,6 +108,7 @@ export default function DictionaryWordScreen() {
           <Button
             label="Save to my words"
             busy={save.isPending}
+            disabled={word.savedUnknown}
             onPress={() => save.mutate(values)}
           />
         )}

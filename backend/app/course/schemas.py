@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, StringConstraints, UrlConstraints
 
 from app.core.types import UtcDatetime
-from app.course.models import ResourceKind
+from app.course.models import Book, ResourceKind
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -51,12 +51,18 @@ class WordCounts(BaseModel):
     mastered: int = 0
 
 
+class BookProgress(BaseModel):
+    kursbuch: ChapterProgress
+    uebungsbuch: ChapterProgress
+
+
 class ChapterSummaryOut(BaseModel):
     id: UUID
     number: int
     title: str
     topics: list[str]
     progress: ChapterProgress
+    books: BookProgress
     words: WordCounts
 
 
@@ -66,6 +72,7 @@ class ResourceOut(BaseModel):
     id: UUID
     chapter_id: UUID
     kind: ResourceKind
+    book: Book
     title: str
     reference: str | None
     url: str | None
@@ -83,6 +90,8 @@ class ChapterOut(ChapterSummaryOut):
 
 class ResourceCreate(BaseModel):
     kind: ResourceKind
+    # Left out by older app versions: worked out from the kind and the "AB" mark.
+    book: Book | None = None
     title: Title
     reference: Reference | None = None
     url: WebUrl | None = None

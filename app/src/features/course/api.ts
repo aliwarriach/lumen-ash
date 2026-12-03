@@ -9,6 +9,7 @@ export type ChapterSummary = Schemas["ChapterSummaryOut"];
 export type Chapter = Schemas["ChapterOut"];
 export type Resource = Schemas["ResourceOut"];
 export type ResourceKind = Schemas["ResourceKind"];
+export type Book = Schemas["Book"];
 export type ChapterStatus = Schemas["ChapterStatus"];
 export type ChapterInput = Schemas["ChapterCreate"];
 export type ResourceInput = Schemas["ResourceCreate"];
@@ -24,6 +25,20 @@ export const RESOURCE_KINDS: { kind: ResourceKind; label: string }[] = [
 
 export function kindLabel(kind: ResourceKind): string {
   return RESOURCE_KINDS.find((k) => k.kind === kind)?.label ?? kind;
+}
+
+export const BOOKS: { book: Book; label: string; english: string }[] = [
+  { book: "kursbuch", label: "Kursbuch", english: "Textbook" },
+  { book: "uebungsbuch", label: "Übungsbuch", english: "Workbook" },
+];
+
+export function bookLabel(book: Book): string {
+  return BOOKS.find((b) => b.book === book)?.label ?? book;
+}
+
+/** The book named in a route, if it names one: screens opened from elsewhere show both. */
+export function parseBook(value: string | undefined): Book | undefined {
+  return BOOKS.find((b) => b.book === value)?.book;
 }
 
 export const STATUS_LABELS: Record<ChapterStatus, string> = {
