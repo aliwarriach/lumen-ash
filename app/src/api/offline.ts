@@ -1,5 +1,5 @@
 // What is kept on the phone, so a screen can be drawn at once while the free server wakes (or
-// can't be reached): which answers are saved, how they are written, and what to tell the learner.
+// can't be reached): which answers are saved and how they are written.
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
 /** Saved data is thrown away after this long without the app saving anything. */
@@ -8,12 +8,13 @@ export const KEEP_FOR_MS = 3 * 24 * 60 * 60_000;
 /**
  * The first part of every query key that is saved. Left out on purpose: the chat and the person's
  * name in it, dictionary lookups and searches, the dictionary's own offline copy (kept in a database,
- * see features/dictionary), the AI allowance and the server and permission checks.
+ * see features/dictionary), the AI allowance and the permission checks.
  */
 export const KEPT_ROOTS = [
   "dashboard",
   "reviews",
   "chapters",
+  "goethe",
   "words",
   "dictionary-words",
   "grammar",
@@ -138,24 +139,6 @@ export function chunkedStorage(store: KeyValueStore, chunkChars = CHUNK_CHARS) {
     setItem: (key: string, text: string) => inTurn(() => write(key, text)),
     removeItem: (key: string) => inTurn(() => remove(key)),
   };
-}
-
-export const UNREACHABLE_NOTE = "Can't reach the server. Showing what was saved on this phone.";
-export const WAKING_NOTE = "Showing saved data while the server wakes up.";
-
-export type ShownQuery = {
-  data: unknown;
-  isError: boolean;
-  isFetching: boolean;
-  dataUpdatedAt: number;
-};
-
-/** What to say above a screen drawn from saved data, or null when it is up to date. */
-export function savedNote(queries: ShownQuery[], startedAt = APP_STARTED_AT): string | null {
-  const shown = queries.filter((q) => q.data !== undefined);
-  if (shown.some((q) => q.isError)) return UNREACHABLE_NOTE;
-  if (shown.some((q) => q.isFetching && q.dataUpdatedAt < startedAt)) return WAKING_NOTE;
-  return null;
 }
 
 /** How old an answer may be for a form to start from it (the client's own `staleTime`). */

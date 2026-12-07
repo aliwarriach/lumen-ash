@@ -120,9 +120,7 @@ export default function Scanner() {
           }
         />
         {help.isPending && (
-          <Text style={styles.muted}>
-            Working it out. The first request of the day can take a minute while the server wakes.
-          </Text>
+          <Text style={styles.muted}>Working it out…</Text>
         )}
         {help.isError && <ErrorText error={help.error} />}
         <Button label="Start again" variant="secondary" onPress={startAgain} />

@@ -8,7 +8,6 @@ import { WordRow } from "@/features/vocabulary/WordRow";
 import { filterByArticle, quizNouns, type ArticleFilter } from "@/features/vocabulary/articleRules";
 import { useWords } from "@/features/vocabulary/api";
 import { useDebounced } from "@/lib/useDebounced";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Field } from "@/ui/components";
 import { AvoidKeyboard } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
@@ -67,7 +66,6 @@ function MyWords() {
 
   const header = (
     <View style={styles.header}>
-      <SavedNote queries={[words]} />
       {pool.length > 0 && <ArticleQuiz pool={pool} />}
       <ArticleKey />
       <Field

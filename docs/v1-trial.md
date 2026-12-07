@@ -8,12 +8,12 @@ Do these once, on the phone, with the release APK ([INSTALL.md](INSTALL.md)). Wr
 
 **Start**
 - [ ] Sign in. Wrong password shows a message (not a crash).
-- [ ] Today opens within a minute (the first open after a quiet day can wait for the free server to wake; it says so after 8 seconds).
-- [ ] Account: shows your email, **Server: Connected**, and the AI allowance ("N sentence checks left today").
+- [ ] Today opens within a minute (the first open after a quiet day can wait for the free server to wake).
+- [ ] Account: shows your email and the AI allowance ("N sentence checks left today").
 
 **Words and course** (needs the dictionary loaded: see README)
-- [ ] Offline dictionary: after signing in, Account shows the download progress. Close the app half way and open it again: it carries on, not from 0%. Note how long the whole download takes and the app's size afterwards.
-- [ ] When it says saved, switch on airplane mode: the A1 list, German search ("gingst"), English search ("house") and a word page work, and an A1 word you never played before says **Native speaker** and plays.
+- [ ] Offline dictionary: it downloads by itself after signing in, with nothing on screen. Close the app half way and open it again: it carries on. Note the app's size afterwards.
+- [ ] After a while with the app open, switch on airplane mode: the A1 list, German search ("gingst"), English search ("house") and a word page work, and an A1 word you never played before says **Native speaker** and plays.
 - [ ] Words → add "Tisch": article, plural and audio fill in without AI.
 - [ ] Add a verb (e.g. "gehen"): forms appear.
 - [ ] Course: open **Kursbuch** and **Übungsbuch**; each lists the chapters and a chapter shows only that book's links. Add a chapter, add a resource, mark one done; it shows as done in that book only.

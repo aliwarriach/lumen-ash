@@ -8,6 +8,7 @@ from app.core.database import Base
 from app.course import models as course_models
 from app.dictionary import models as dictionary_models
 from app.exams import models as exam_models
+from app.goethe import models as goethe_models
 from app.grammar import models as grammar_models
 from app.mistakes import models as mistake_models
 from app.review import models as review_models
@@ -23,6 +24,7 @@ __all__ = [
     "course_models",
     "dictionary_models",
     "exam_models",
+    "goethe_models",
     "grammar_models",
     "mistake_models",
     "review_models",

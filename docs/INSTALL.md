@@ -44,10 +44,9 @@ Press and hold a class message in WhatsApp and tap Copy, then Today → Class ta
 | What you see | What it means | What to do |
 |---|---|---|
 | The app opens on "This copy of the app isn't set up" | The APK was built without one of its three settings, or with a wrong one. The screen names it. | Whoever builds the app: set the value in EAS (step 2 above) and build again. Nothing on the phone can fix it. |
-| "Can't reach the server…" | No internet, or the server is asleep | Wait a minute and try again. The free server sleeps when unused and wakes in up to a minute. Screens you have loaded before still show what was saved on the phone, and reviews you answered are kept there and upload later. |
-| "Showing saved data while the server wakes up" | You are looking at the copy saved on the phone | Nothing: it updates by itself. Edit screens wait for the server. |
-| A spinner for a long time, then "taking too long" | The server is waking up | Try again in a minute. |
-| Account says **Server: Unreachable** even after waiting a few minutes | The database project may be paused, or the server is down | Supabase pauses free projects after about a week of no use: open its dashboard and press **Restore project**. If it isn't paused, check the Render dashboard. |
+| "Can't connect…" | No internet, or the server is asleep | Wait a minute and try again. The free server sleeps when unused and wakes in up to a minute. Screens you have loaded before still show what was saved on the phone, and reviews you answered are kept there and upload later. |
+| A spinner for a long time, then "This is taking too long" | The server is waking up | Try again in a minute. |
+| "Something's wrong on our side", even after waiting a few minutes | The database project may be paused, or the server is down | Supabase pauses free projects after about a week of no use: open its dashboard and press **Restore project**. If it isn't paused, check the Render dashboard. |
 | "AI help isn't available right now" | The free AI allowance is used up, or the AI service is down | Everything else still works. Try again later. If it never comes back, the AI model may have been retired: see "AI" in the README. |
 | "A lot of this looks misread…" after a photo | The phone could not read the photo well | Take it again: closer, in good light, page flat, no shadow. Or correct the text by hand, or type the exercise. |
 | Reminders don't arrive | Notifications blocked, or battery saving | Android settings → Apps → Lumen A1 → Notifications on; Battery → unrestricted. |

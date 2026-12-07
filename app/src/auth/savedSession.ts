@@ -22,8 +22,7 @@ export function parseSavedSession(raw: string | null): Session | null {
   }
 }
 
-export const SIGN_IN_UNREACHABLE =
-  "Can't reach the sign-in service to renew your login. Try again in a minute.";
+export const SIGN_IN_UNREACHABLE = "Something went wrong. Try again.";
 const TOKEN_TIMEOUT_MS = 15_000;
 
 /**

@@ -20,7 +20,6 @@ import { aboutWord } from "@/features/community/ask";
 import { Check, ICON, X } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, IconLabel, Pill, SectionTitle } from "@/ui/components";
 import { makeStyles, space, useTheme, type Accent } from "@/ui/theme";
 
@@ -83,7 +82,6 @@ export default function WordDetail() {
     <>
       <Stack.Screen options={{ title: w.german }} />
       <FormScroll contentContainerStyle={styles.page}>
-        <SavedNote queries={[word]} />
         <Card glass>
           <View style={styles.pills}>
             <Pill label={KIND_LABELS[w.kind]} accent={{ fg: colors.muted, bg: colors.well }} />

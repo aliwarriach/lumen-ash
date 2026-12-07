@@ -18,7 +18,6 @@ import {
 } from "@/features/exams/api";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Loading, Pill, ProgressBar, SectionTitle, TextLink } from "@/ui/components";
 import { makeStyles, space, toneAccent, useTheme } from "@/ui/theme";
 
@@ -63,7 +62,6 @@ export default function ExamScreen() {
     <>
       <Stack.Screen options={{ title: e.title }} />
       <FormScroll contentContainerStyle={styles.page}>
-        <SavedNote queries={[exam]} />
         <Card glass>
           <Pill label={countdown(e.days_left)} accent={toneAccent(colors, "primary")} />
           <Text style={styles.title} accessibilityRole="header">

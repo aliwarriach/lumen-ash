@@ -10,6 +10,7 @@ import { CheckResultView } from "@/features/coach/CheckResultView";
 import { AskCommunityButton } from "@/features/community/AskCommunity";
 import { aboutResource } from "@/features/community/ask";
 import { kindLabel, useChapter, useUpdateResource } from "@/features/course/api";
+import { useGoethe, useSetGoetheDone } from "@/features/goethe/api";
 import { canShowInApp, decide, describeHttpError } from "@/features/player/policy";
 import { ChevronDown, ChevronLeft, ChevronUp, ExternalLink, ICON, RotateCw } from "@/ui/icons";
 import { useReduceMotion } from "@/ui/motion";
@@ -64,14 +65,78 @@ const DIAGNOSTIC = `(function () {
   send({ t: 'start', ua: navigator.userAgent });
 })(); true;`;
 
-// Opens one chapter resource (an Allango audio or video, an exercise page) INSIDE the app. The page
-// takes the whole screen above a slim bar; the bar pulls up into a sheet with the exercise, the
-// done tick and an answer box. Only the link is stored; the page is Allango's own player.
+/** What the player shows, whether it is a course resource or a Goethe exercise. */
+type Shown = {
+  title: string;
+  /** The line under the title, and the book reference of a course resource. */
+  kind: string;
+  reference: string | null;
+  url: string | null;
+  done: boolean;
+  saving: boolean;
+  saveError: unknown;
+  toggleDone: () => void;
+  chapterNumber: number | null;
+};
+
+// Opens one chapter resource (an Allango audio or video, an exercise page) or one Goethe exercise
+// INSIDE the app. The page takes the whole screen above a slim bar; the bar pulls up into a sheet
+// with the exercise, the done tick and an answer box. Only the link is stored; the page is the
+// publisher's own.
 export default function Player() {
+  const { id, chapterId, goethe } = useLocalSearchParams<{
+    id: string;
+    chapterId?: string;
+    goethe?: string;
+  }>();
+  return goethe ? <GoethePlayer id={id} /> : <ResourcePlayer id={id} chapterId={chapterId ?? ""} />;
+}
+
+function GoethePlayer({ id }: { id: string }) {
   const styles = useStyles();
   const colors = useTheme();
-  const { id, chapterId } = useLocalSearchParams<{ id: string; chapterId: string }>();
+  const modules = useGoethe();
+  const update = useSetGoetheDone();
+  const module = modules.data?.find((m) => m.items.some((i) => i.id === id));
+  const item = module?.items.find((i) => i.id === id);
+
+  if (!modules.data) {
+    return (
+      <Centered>
+        {modules.isError ? <ErrorText error={modules.error} /> : <ActivityIndicator color={colors.primary} />}
+      </Centered>
+    );
+  }
+  if (!module || !item) {
+    return (
+      <Centered>
+        <Text style={styles.muted}>This exercise no longer exists.</Text>
+        <Button label="Back" variant="secondary" onPress={() => router.back()} />
+      </Centered>
+    );
+  }
+  return (
+    <Page
+      shown={{
+        title: `${module.title} ${item.title}`,
+        kind: `${item.source} A1`,
+        reference: item.detail,
+        url: item.url,
+        done: item.done,
+        saving: update.isPending,
+        saveError: update.error,
+        toggleDone: () => update.mutate({ id: item.id, completed: !item.done }),
+        chapterNumber: null,
+      }}
+    />
+  );
+}
+
+function ResourcePlayer({ id, chapterId }: { id: string; chapterId: string }) {
+  const styles = useStyles();
+  const colors = useTheme();
   const chapter = useChapter(chapterId);
+  const update = useUpdateResource();
   const resource = chapter.data?.resources.find((r) => r.id === id);
 
   if (!chapter.data && !chapter.isError) {
@@ -97,7 +162,21 @@ export default function Player() {
       </Centered>
     );
   }
-  return <Page resource={resource} chapterNumber={chapter.data?.number ?? null} />;
+  return (
+    <Page
+      shown={{
+        title: resource.title,
+        kind: kindLabel(resource.kind),
+        reference: resource.reference,
+        url: resource.url,
+        done: resource.completed_at !== null,
+        saving: update.isPending,
+        saveError: update.error,
+        toggleDone: () => update.mutate({ id: resource.id, completed: resource.completed_at === null }),
+        chapterNumber: chapter.data.number,
+      }}
+    />
+  );
 }
 
 function openInBrowser(url: string) {
@@ -118,22 +197,15 @@ function useKeyboardHeight(): number {
   return height;
 }
 
-function Page({
-  resource,
-  chapterNumber,
-}: {
-  resource: NonNullable<ReturnType<typeof useChapter>["data"]>["resources"][number];
-  chapterNumber: number | null;
-}) {
+function Page({ shown }: { shown: Shown }) {
   const colors = useTheme();
   const styles = useStyles();
-  const link = resource.url;
+  const link = shown.url;
   const web = useRef<{ goBack(): void; reload(): void }>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const update = useUpdateResource();
-  const done = resource.completed_at !== null;
+  const { done } = shown;
 
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -237,7 +309,7 @@ function Page({
 
   return (
     <View style={styles.screen} onLayout={(e) => setScreenHeight(e.nativeEvent.layout.height)}>
-      <Stack.Screen options={{ title: resource.title }} />
+      <Stack.Screen options={{ title: shown.title }} />
 
       {/* The page: everything above the bar. The sheet slides over it without resizing it, so
           the audio keeps playing and the page doesn't reload. */}
@@ -359,9 +431,9 @@ function Page({
             )}
             <AskCommunityButton
               iconOnly
-              about={resource.title}
+              about={shown.title}
               attachment={() =>
-                aboutResource(resource, kindLabel(resource.kind), chapterNumber, answer.trim() || null)
+                aboutResource(shown, shown.kind, shown.chapterNumber, answer.trim() || null)
               }
             />
             {link && (
@@ -385,18 +457,18 @@ function Page({
           keyboardShouldPersistTaps="handled"
         >
           <Card>
-            <Text style={styles.title}>{resource.title}</Text>
+            <Text style={styles.title}>{shown.title}</Text>
             <Text style={styles.muted}>
-              {kindLabel(resource.kind)}
-              {resource.reference ? ` · ${resource.reference}` : ""}
+              {shown.kind}
+              {shown.reference ? ` · ${shown.reference}` : ""}
             </Text>
             <Button
               label={done ? "Done · tap to undo" : "Mark as done"}
               variant={done ? "secondary" : "primary"}
-              busy={update.isPending}
-              onPress={() => update.mutate({ id: resource.id, completed: !done })}
+              busy={shown.saving}
+              onPress={shown.toggleDone}
             />
-            {update.isError && <ErrorText error={update.error} />}
+            {shown.saveError !== null && <ErrorText error={shown.saveError} />}
           </Card>
 
           <Field

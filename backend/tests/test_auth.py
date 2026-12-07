@@ -119,13 +119,13 @@ def test_not_reaching_supabase_is_our_outage_not_a_bad_login(
     response = get_me(client, make_token(private_key))
     # 401 would tell the app the learner is signed out, and it would discard queued answers.
     assert response.status_code == 503
-    assert "try again" in response.json()["detail"]
+    assert "Try again" in response.json()["detail"]
 
 
 def test_the_real_signing_key_client_trusts_the_usual_certificate_authorities() -> None:
     # Python from python.org has no root certificates of its own until "Install Certificates" is
     # run, so urllib (which PyJWT uses) failed every HTTPS fetch of Supabase's keys on such a
-    # Mac: every request was a 503 "sign-in service can't be reached". The client brings its own.
+    # Mac: every request was a 503. The client brings its own.
     REAL_GET_JWKS_CLIENT.cache_clear()
     try:
         client = REAL_GET_JWKS_CLIENT()

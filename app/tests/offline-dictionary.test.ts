@@ -106,8 +106,6 @@ function phone() {
     save: async (next) => void (copies = next),
     hasSpace: () => server.space,
     shouldStop: () => asked.length >= server.stopAfter,
-    progress: () => {},
-    preparing: () => {},
   };
   const active = () => files.get(copies.active!)!;
   return { deps, server, asked, files, active, copies: () => copies };
@@ -227,7 +225,6 @@ test("only missing recordings are fetched, and a refusal leaves the rest for lat
       have.add(url);
     },
     shouldStop: () => false,
-    progress: () => {},
   };
   assert.equal(await downloadRecordings(urls, io), "unfinished");
   refuse = false;

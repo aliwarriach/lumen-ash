@@ -3,11 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  UNREACHABLE_NOTE,
-  WAKING_NOTE,
   chunkedStorage,
   isFreshFor,
-  savedNote,
   serializeSaved,
   shouldKeep,
   type KeyValueStore,
@@ -83,13 +80,8 @@ test("a long copy is stored in parts, reads back whole, and leaves nothing behin
   assert.equal(await chunks.getItem("k"), '{"old":1}');
 });
 
-test("the learner is told when a screen is drawn from a saved copy", () => {
-  const q = { data: 1 as unknown, isError: false, isFetching: false, dataUpdatedAt: 5 };
-  assert.equal(savedNote([q], 10), null);
-  assert.equal(savedNote([{ ...q, isFetching: true }], 10), WAKING_NOTE);
-  assert.equal(savedNote([{ ...q, isError: true }], 10), UNREACHABLE_NOTE);
-  assert.equal(savedNote([{ ...q, data: undefined, isError: true }], 10), null);
-  assert.equal(isFreshFor(100_000, 5), false); // an edit never starts from an old copy
+test("an edit never starts from an old copy", () => {
+  assert.equal(isFreshFor(100_000, 5), false);
   assert.equal(isFreshFor(100_000, 100_001), true);
 });
 

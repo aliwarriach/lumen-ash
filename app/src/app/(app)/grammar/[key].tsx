@@ -18,7 +18,6 @@ import { aboutGrammar } from "@/features/community/ask";
 import { useMistakeStyles } from "@/features/mistakes/MistakeRow";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, MultiChips, Pill, SectionTitle } from "@/ui/components";
 import { makeStyles, space, useTheme } from "@/ui/theme";
 
@@ -62,7 +61,6 @@ export default function PatternDetail() {
     <>
       <Stack.Screen options={{ title: p.title }} />
       <FormScroll contentContainerStyle={styles.page}>
-        <SavedNote queries={[pattern]} />
         <Card glass>
           <Pill label={CATEGORY_LABELS[p.category]} accent={{ fg: colors.muted, bg: colors.well }} />
           <Text style={styles.title} accessibilityRole="header">

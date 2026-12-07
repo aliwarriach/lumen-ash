@@ -40,7 +40,7 @@ def test_a_database_outage_is_a_503_that_says_what_is_wrong(
     client: TestClient, database_down: None, path: str
 ) -> None:
     response = client.get(path)
-    # 503, not 500: the app retries it and shows the message instead of "the server had a problem".
+    # 503, not 500: the app retries it and shows the message.
     assert response.status_code == 503
     assert response.json() == {"detail": DATABASE_DOWN}
     assert response.headers["Retry-After"] == "30"

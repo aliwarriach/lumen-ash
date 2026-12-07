@@ -10,7 +10,6 @@ import {
 } from "@/features/exams/api";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Loading, Pill, SectionTitle } from "@/ui/components";
 import { ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, space, toneAccent, useTheme } from "@/ui/theme";
@@ -45,7 +44,6 @@ export default function Exams() {
         <RefreshControl refreshing={exams.isRefetching} onRefresh={() => void exams.refetch()} />
       }
     >
-      <SavedNote queries={[exams]} />
       <Button label="Add a test" onPress={() => router.push("/exams/new")} />
       <Button
         label="Add a practice test result"

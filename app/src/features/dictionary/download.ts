@@ -7,26 +7,25 @@ import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
 import { api } from "@/api/client";
-import { ApiError, unwrap } from "@/api/errors";
+import { unwrap } from "@/api/errors";
 
 import { a1Recordings, type Db } from "./localDb";
 import { localRecording, saveRecording } from "./recordings";
-import { downloadRecordings, syncDictionary, type Copies, type DownloadStatus, type SyncDeps } from "./sync";
+import { downloadRecordings, syncDictionary, type Copies, type SyncDeps } from "./sync";
 
 const KEY = "offline-dictionary:v1";
 const PAGE_SIZE = 1000;
 const SPACE_NEEDED = 250_000_000;
 const RETRY_AFTER_MS = [10_000, 30_000, 90_000];
 
-type Saved = Copies & { paused: boolean };
-export type State = DownloadStatus & { loaded: boolean; version: string | null };
+export type State = { loaded: boolean; version: string | null; noSpace: boolean };
 
-let saved: Saved = { active: null, building: null, old: null, paused: false };
-let state: State = { loaded: false, version: null, phase: "idle", paused: false, done: 0, total: 0 };
+let saved: Copies = { active: null, building: null, old: null };
+let state: State = { loaded: false, version: null, noSpace: false };
 const listeners = new Set<() => void>();
 
 function publish(change: Partial<State>): void {
-  state = { ...state, ...change, version: saved.active, paused: saved.paused };
+  state = { ...state, ...change, version: saved.active };
   listeners.forEach((listener) => listener());
 }
 
@@ -36,7 +35,7 @@ function load(): Promise<void> {
   loading ??= (async () => {
     try {
       const text = await AsyncStorage.getItem(KEY);
-      if (text) saved = { ...saved, ...(JSON.parse(text) as Partial<Saved>) };
+      if (text) saved = { ...saved, ...(JSON.parse(text) as Partial<Copies>) };
     } catch {
       // Unreadable: start over. The search uses the server meanwhile.
     }
@@ -45,7 +44,7 @@ function load(): Promise<void> {
   return loading;
 }
 
-async function persist(change: Partial<Saved>): Promise<void> {
+async function persist(change: Partial<Copies>): Promise<void> {
   saved = { ...saved, ...change };
   await AsyncStorage.setItem(KEY, JSON.stringify(saved));
   publish({});
@@ -86,7 +85,7 @@ let running = false;
 let failures = 0;
 let retry: ReturnType<typeof setTimeout> | undefined;
 
-const allowed = () => mounted && !saved.paused && AppState.currentState !== "background";
+const allowed = () => mounted && AppState.currentState !== "background";
 
 const deps: SyncDeps = {
   info: async () => unwrap(await api.GET("/dictionary/pack")),
@@ -100,8 +99,6 @@ const deps: SyncDeps = {
   save: persist,
   hasSpace: () => Paths.availableDiskSpace > SPACE_NEEDED,
   shouldStop: () => !allowed(),
-  progress: (done, total) => publish({ phase: "dictionary", done, total }),
-  preparing: () => publish({ phase: "preparing" }),
 };
 
 async function recordings(): Promise<"complete" | "stopped" | "unfinished" | "none"> {
@@ -111,7 +108,6 @@ async function recordings(): Promise<"complete" | "stopped" | "unfinished" | "no
     has: (url) => localRecording(url) !== null,
     save: saveRecording,
     shouldStop: () => !allowed(),
-    progress: (done, total) => publish({ phase: "recordings", done, total }),
   });
 }
 
@@ -134,33 +130,24 @@ async function run(): Promise<void> {
       again = true;
       return;
     }
+    if (result) publish({ noSpace: result === "no-space" });
     // The recordings don't come from our server: carry on with them even if it can't be reached.
     const audio = await recordings();
     if (audio === "stopped") {
       again = true;
     } else if (failed && (audio !== "complete" || saved.building)) {
       if (__DEV__) console.log("[dictionary] download", failed);
-      const unreached = failed instanceof ApiError && failed.kind !== "http";
-      publish({ phase: unreached ? "waiting" : "error" });
       scheduleRetry();
-    } else if (result === "no-space") {
-      publish({ phase: "no-space" });
-    } else if (audio === "complete") {
-      failures = 0;
-      publish({ phase: "done" });
-    } else if (audio === "unfinished") {
-      publish({ phase: "unfinished" });
-      scheduleRetry();
-    } else {
-      publish({ phase: "idle" });
+    } else if (result !== "no-space") {
+      if (audio === "complete") failures = 0;
+      else if (audio === "unfinished") scheduleRetry();
     }
   } catch (error) {
     if (__DEV__) console.log("[dictionary] download", error);
-    publish({ phase: "error" });
     scheduleRetry();
   } finally {
     running = false;
-    // Stopped for leaving or pausing, and already back: carry on.
+    // Stopped for leaving, and already back: carry on.
     if (again && allowed()) void run();
   }
 }
@@ -169,17 +156,6 @@ function scheduleRetry(): void {
   if (failures >= RETRY_AFTER_MS.length) return; // the next return to the app tries again
   retry = setTimeout(() => void run(), RETRY_AFTER_MS[failures]);
   failures += 1;
-}
-
-export async function pauseDownload(): Promise<void> {
-  clearTimeout(retry);
-  await persist({ paused: true });
-}
-
-export async function resumeDownload(): Promise<void> {
-  failures = 0;
-  await persist({ paused: false });
-  await run();
 }
 
 /** Mount once, while signed in. Downloads on opening and on coming back to the app. */

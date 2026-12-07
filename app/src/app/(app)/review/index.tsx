@@ -3,11 +3,10 @@ import { useCallback, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, View } from "react-native";
 
 import { useProgressReview, type Metric, type Step, type Tone } from "@/features/progress/api";
-import { useOutboxSync, usePendingReviews, useReviewQueue } from "@/features/review/api";
+import { useOutboxSync, useReviewQueue } from "@/features/review/api";
 import { Check, ChevronRight, Dumbbell, Hand, ICON, PartyPopper, Rocket, ThumbsUp, type Icon } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, ErrorText, IconLabel, ProgressBar } from "@/ui/components";
 import { Glass } from "@/ui/glass";
 import { type Accent, type Palette, makeStyles, space, TOUCH, useTheme } from "@/ui/theme";
@@ -35,7 +34,6 @@ export default function Review() {
   const styles = useStyles();
   const queue = useReviewQueue();
   const progress = useProgressReview();
-  const pending = usePendingReviews();
   const flush = useOutboxSync();
 
   // Lessons, practice and cards change the numbers: refresh whenever the tab is opened.
@@ -60,7 +58,6 @@ export default function Review() {
         />
       }
     >
-      <SavedNote queries={[queue, progress]} />
       {/* Today's cards stay first: spaced repetition is what makes words stick. */}
       <Glass>
         <View style={styles.cardsRow}>
@@ -79,15 +76,6 @@ export default function Review() {
         </View>
         {!q && queue.isError && <ErrorText error={queue.error} />}
       </Glass>
-
-      {pending > 0 && (
-        <Card>
-          <Text style={styles.body}>
-            {pending} answer{pending === 1 ? "" : "s"} saved on this phone, waiting to upload.
-          </Text>
-          <Button label="Upload now" variant="secondary" onPress={() => void flush()} />
-        </Card>
-      )}
 
       {!p && !progress.isError && <ActivityIndicator color={colors.primary} />}
       {!p && progress.isError && <ErrorText error={progress.error} />}
@@ -231,7 +219,6 @@ const useStyles = makeStyles((colors) => ({
   label: { fontSize: 13, lineHeight: 18, fontWeight: "800", color: colors.muted, letterSpacing: 0.4 },
   cardsRow: { flexDirection: "row", alignItems: "center", gap: space.md },
   cardsCount: { fontSize: 22, lineHeight: 30, fontWeight: "800" },
-  body: { fontSize: 16, lineHeight: 24 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.muted },
   hero: {
     flexDirection: "row",

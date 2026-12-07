@@ -1079,6 +1079,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/goethe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Modules
+         * @description The A1 practice links by exam module, with the learner's done ticks.
+         */
+        get: operations["list_modules_goethe_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goethe/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Done
+         * @description Ticks or unticks one item. Safe to repeat.
+         */
+        put: operations["set_done_goethe__item_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2027,6 +2067,41 @@ export interface components {
             used: number;
             /** Remaining */
             remaining: number;
+        };
+        /** GoetheDoneIn */
+        GoetheDoneIn: {
+            /** Completed */
+            completed: boolean;
+        };
+        /** GoetheItemOut */
+        GoetheItemOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Url */
+            url: string;
+            /** Source */
+            source: string;
+            /** Group */
+            group: string;
+            /** In App */
+            in_app: boolean;
+            /** Done */
+            done: boolean;
+        };
+        /** GoetheModuleOut */
+        GoetheModuleOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** English */
+            english: string;
+            /** Items */
+            items: components["schemas"]["GoetheItemOut"][];
         };
         /** GrammarOut */
         GrammarOut: {
@@ -5800,6 +5875,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_modules_goethe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoetheModuleOut"][];
+                };
+            };
+        };
+    };
+    set_done_goethe__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoetheDoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoetheItemOut"];
                 };
             };
             /** @description Validation Error */

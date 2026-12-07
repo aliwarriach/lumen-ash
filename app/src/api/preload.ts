@@ -9,6 +9,7 @@ import { chaptersQuery } from "@/features/course/api";
 import { dashboardQuery } from "@/features/dashboard/api";
 import { a1Query } from "@/features/dictionary/api";
 import { examsQuery } from "@/features/exams/api";
+import { goetheQuery } from "@/features/goethe/api";
 import { patternsQuery, weakPatternsQuery } from "@/features/grammar/api";
 import { mistakeSummaryQuery, mistakesQuery } from "@/features/mistakes/api";
 import { progressReviewQuery } from "@/features/progress/api";
@@ -25,6 +26,7 @@ const MAIN_SCREENS: ((c: QueryClient) => Promise<unknown>)[] = [
   (c) => c.fetchQuery({ ...dashboardQuery, ...fresh }),
   (c) => c.fetchQuery({ ...reviewQueueQuery, ...fresh }),
   (c) => c.fetchQuery({ ...chaptersQuery, ...fresh }),
+  (c) => c.fetchQuery({ ...goetheQuery, ...fresh }),
   (c) => c.fetchQuery({ ...wordsQuery(), ...fresh }),
   // Only when nothing is saved: a fetch here would repeat every page ever scrolled to.
   (c) => c.ensureInfiniteQueryData(a1Query(0)),

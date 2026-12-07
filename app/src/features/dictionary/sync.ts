@@ -25,8 +25,6 @@ export type SyncDeps = {
   save(copies: Copies): Promise<void>;
   hasSpace(): boolean;
   shouldStop(): boolean;
-  progress(stored: number, total: number): void;
-  preparing(): void;
 };
 
 export type SyncResult = "current" | "installed" | "stopped" | "empty" | "no-space" | "changed";
@@ -73,16 +71,14 @@ export async function syncDictionary(deps: SyncDeps): Promise<SyncResult> {
   }
   const db = await deps.open(info.version);
   await createTables(db);
-  let { lastId, stored, complete } = await readProgress(db);
+  let { lastId, complete } = await readProgress(db);
   while (!complete) {
     if (deps.shouldStop()) return "stopped";
-    deps.progress(stored, info.entries);
     const page = await deps.page(lastId);
     await savePage(db, page);
-    ({ lastId, stored } = await readProgress(db));
+    ({ lastId } = await readProgress(db));
     if (page.next_after === null) break;
   }
-  deps.preparing();
   await finishBuild(db);
 
   // A new import while the pages were coming would leave a mix of both.
@@ -110,7 +106,6 @@ export type RecordingIo = {
   /** Stores the whole recording or nothing. */
   save(url: string): Promise<void>;
   shouldStop(): boolean;
-  progress(saved: number, total: number): void;
 };
 
 const AT_ONCE = 2;
@@ -126,7 +121,6 @@ export async function downloadRecordings(
   let failedInARow = 0;
   let giveUp = false;
   let next = 0;
-  io.progress(saved, urls.length);
   async function worker() {
     while (next < missing.length && !giveUp && !io.shouldStop()) {
       const url = missing[next++];
@@ -134,7 +128,6 @@ export async function downloadRecordings(
         await io.save(url);
         saved += 1;
         failedInARow = 0;
-        io.progress(saved, urls.length);
       } catch (error) {
         failedInARow += 1;
         // "Too many requests", or nothing works (no connection): leave the rest for later.
@@ -145,42 +138,4 @@ export async function downloadRecordings(
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
   if (saved === urls.length) return "complete";
   return io.shouldStop() ? "stopped" : "unfinished";
-}
-
-export type Phase =
-  | "idle"
-  | "dictionary"
-  | "preparing"
-  | "recordings"
-  | "done"
-  | "unfinished"
-  | "waiting"
-  | "error"
-  | "no-space";
-
-export type DownloadStatus = { phase: Phase; paused: boolean; done: number; total: number };
-
-/** What to tell the learner, or null when there is nothing to say. */
-export function statusText({ phase, paused, done, total }: DownloadStatus): string | null {
-  if (phase === "done") return "The dictionary and A1 pronunciations are saved on this phone.";
-  if (paused) return "Download paused.";
-  const percent = total > 0 ? Math.floor((done / total) * 100) : 0;
-  switch (phase) {
-    case "dictionary":
-      return `Downloading the dictionary: ${percent}%`;
-    case "preparing":
-      return "Preparing the dictionary for offline search…";
-    case "recordings":
-      return `Downloading A1 pronunciations: ${done} of ${total}`;
-    case "unfinished":
-      return `${done} of ${total} A1 pronunciations saved. The rest are tried again later.`;
-    case "waiting":
-      return "The download is waiting for a connection.";
-    case "error":
-      return "The download stopped because of a problem.";
-    case "no-space":
-      return "Not enough free space for the offline dictionary (about 250 MB is needed).";
-    default:
-      return null;
-  }
 }

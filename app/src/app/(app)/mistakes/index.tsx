@@ -6,7 +6,6 @@ import { CATEGORY_LABELS, type MistakeCategory, type PatternKey } from "@/featur
 import { MistakeRow } from "@/features/mistakes/MistakeRow";
 import { useMistakeSummary, useMistakes } from "@/features/mistakes/api";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, Chips, ErrorText } from "@/ui/components";
 import { useBottomInset } from "@/ui/FormScroll";
 import { makeStyles, space, useTheme } from "@/ui/theme";
@@ -51,7 +50,6 @@ export default function MistakeLog() {
         contentContainerStyle={[styles.list, { paddingBottom: space.xl + bottom }]}
         ListHeaderComponent={
           <View style={styles.header}>
-            <SavedNote queries={[mistakes]} />
             {s && s.total > 0 && (
               <Text style={styles.muted}>
                 {s.total} mistake{s.total === 1 ? "" : "s"} logged, {s.last_30_days} in the last

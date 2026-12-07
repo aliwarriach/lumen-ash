@@ -1,7 +1,5 @@
-export const OFFLINE_MESSAGE =
-  "Can't reach the server. Check your internet connection. If the server was asleep, give it a minute and try again.";
-export const TIMEOUT_MESSAGE =
-  "The server is taking too long to answer. It may be waking up: try again in a minute.";
+export const OFFLINE_MESSAGE = "Can't connect. Check your internet and try again.";
+export const TIMEOUT_MESSAGE = "This is taking too long. Try again.";
 
 /** Why a request failed. `kind` tells "no answer" (offline, timeout) from "answered with an error". */
 export class ApiError extends Error {
@@ -56,7 +54,7 @@ export function unwrap<T>({ data, error, response }: ApiResult<T>): T {
 
 function fallbackMessage(status: number): string {
   if (status === 401) return "Your sign-in has expired. Sign out and sign in again.";
-  if (status >= 500) return "The server had a problem. Please try again in a moment.";
+  if (status >= 500) return "Something went wrong. Try again.";
   return `Request failed (${status})`;
 }
 

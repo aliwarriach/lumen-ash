@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -296,27 +296,14 @@ export function Centered({ children }: { children: ReactNode }) {
   return <View style={styles.centered}>{children}</View>;
 }
 
-const SLOW_AFTER_MS = 8_000;
-
-/** A spinner that says what is happening, and after a few seconds says why it is slow. */
+/** A spinner that says what is loading. */
 export function Loading({ label = "Loading…" }: { label?: string }) {
   const styles = useStyles();
   const colors = useTheme();
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
   return (
     <View style={styles.loading}>
       <ActivityIndicator color={colors.primary} />
       <Text style={styles.loadingText}>{label}</Text>
-      {slow && (
-        <Text style={styles.loadingText}>
-          Still working. The server may have been asleep: the first request can take up to a
-          minute.
-        </Text>
-      )}
     </View>
   );
 }

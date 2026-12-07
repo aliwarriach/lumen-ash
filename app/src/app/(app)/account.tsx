@@ -22,10 +22,6 @@ export default function Account() {
     queryKey: ["me"],
     queryFn: async () => unwrap(await api.GET("/me")),
   });
-  const db = useQuery({
-    queryKey: ["health", "db"],
-    queryFn: async () => unwrap(await api.GET("/health/db")),
-  });
 
   const ai = useAiQuota();
   const reminder = useReminder();
@@ -35,19 +31,8 @@ export default function Account() {
     <FormScroll contentContainerStyle={styles.page}>
       <Card glass>
         <Row label="Signed in as" value={me.data?.email ?? (me.isPending ? "…" : "Unknown")} />
-        <Row
-          label="Server"
-          value={db.isPending ? "Checking…" : db.isSuccess ? "Connected" : "Unreachable"}
-        />
       </Card>
-      <Card>
-        <Text style={styles.heading}>Offline dictionary</Text>
-        <Text style={styles.label}>
-          The dictionary and A1 pronunciations download once (about 40 MB) and take about 100 MB on
-          this phone.
-        </Text>
-        <OfflineStatus />
-      </Card>
+      <OfflineStatus />
       <Card>
         <Text style={styles.heading}>AI help today</Text>
         {ai.isPending ? (

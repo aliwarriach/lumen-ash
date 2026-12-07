@@ -10,7 +10,6 @@ import {
   type ChapterSummary,
 } from "@/features/course/api";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Loading, Pill, ProgressBar } from "@/ui/components";
 import { Check, ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, space, useTheme, type Accent } from "@/ui/theme";
@@ -54,7 +53,6 @@ export default function BookChapters() {
               onRefresh={() => void chapters.refetch()}
             />
           }
-          ListHeaderComponent={<SavedNote queries={[chapters]} />}
           renderItem={({ item }) => (
             <ChapterRow chapter={item} book={book} current={item.id === current} />
           )}

@@ -1,11 +1,11 @@
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { AppState } from "react-native";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
-import { flushOutbox, pendingCount, subscribe, type FlushResult } from "@/features/review/outbox";
+import { flushOutbox, type FlushResult } from "@/features/review/outbox";
 import { deviceTimezone } from "@/lib/timezone";
 
 export type QueueCard = components["schemas"]["QueueCard"];
@@ -30,16 +30,6 @@ export function refreshAfterUpload(queryClient: QueryClient) {
       queryClient.invalidateQueries({ queryKey: [root] }),
     ),
   );
-}
-
-/** Number of answers saved on the phone but not uploaded yet. */
-export function usePendingReviews(): number {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    void pendingCount().then(setCount);
-    return subscribe(setCount);
-  }, []);
-  return count;
 }
 
 /** Uploads saved answers now, when the app returns to the foreground, and on demand. */

@@ -15,7 +15,6 @@ import { describeReminder } from "@/features/capture/reminders";
 import { Check, ICON } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Loading, SectionTitle, TextLink } from "@/ui/components";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
 
@@ -51,7 +50,6 @@ export default function ClassTasks() {
         <RefreshControl refreshing={tasks.isRefetching} onRefresh={() => void tasks.refetch()} />
       }
     >
-      <SavedNote queries={[tasks]} />
       <Button label="Add from a message" onPress={() => router.push("/capture/new")} />
       {blocked && (
         <Text style={styles.warning}>

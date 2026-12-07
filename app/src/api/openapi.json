@@ -3617,6 +3617,95 @@
           }
         }
       }
+    },
+    "/goethe": {
+      "get": {
+        "tags": [
+          "goethe"
+        ],
+        "summary": "List Modules",
+        "description": "The A1 practice links by exam module, with the learner's done ticks.",
+        "operationId": "list_modules_goethe_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GoetheModuleOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Modules Goethe Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/goethe/{item_id}": {
+      "put": {
+        "tags": [
+          "goethe"
+        ],
+        "summary": "Set Done",
+        "description": "Ticks or unticks one item. Safe to repeat.",
+        "operationId": "set_done_goethe__item_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoetheDoneIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoetheItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6167,6 +6256,98 @@
           "remaining"
         ],
         "title": "FeatureQuotaOut"
+      },
+      "GoetheDoneIn": {
+        "properties": {
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed"
+        ],
+        "title": "GoetheDoneIn"
+      },
+      "GoetheItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "in_app": {
+            "type": "boolean",
+            "title": "In App"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "url",
+          "source",
+          "group",
+          "in_app",
+          "done"
+        ],
+        "title": "GoetheItemOut"
+      },
+      "GoetheModuleOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "english": {
+            "type": "string",
+            "title": "English"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GoetheItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "english",
+          "items"
+        ],
+        "title": "GoetheModuleOut"
       },
       "GrammarOut": {
         "properties": {

@@ -65,6 +65,7 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="account" options={{ title: "Account and reminder" }} />
       <Stack.Screen name="books/[book]" options={{ title: "Book" }} />
+      <Stack.Screen name="goethe/[module]" options={{ title: "Exam practice" }} />
       <Stack.Screen name="chapters/new" options={{ title: "New chapter", presentation: "modal" }} />
       <Stack.Screen name="chapters/[id]/index" options={{ title: "Chapter" }} />
       <Stack.Screen

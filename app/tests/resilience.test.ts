@@ -74,7 +74,7 @@ test("unwrap keeps the backend's own message, and explains status codes that hav
   };
   assert.equal(message({ detail: "Word not found" }, 404), "Word not found");
   assert.equal(message({ detail: { code: "x", message: "No AI left today" } }, 429), "No AI left today");
-  assert.match(message({}, 500), /server had a problem/);
+  assert.match(message({}, 500), /Something went wrong/);
   assert.match(message({}, 401), /sign-in has expired/);
   assert.equal(message({}, 418), "Request failed (418)");
 });

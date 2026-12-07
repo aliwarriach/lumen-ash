@@ -23,7 +23,6 @@ import { useWords } from "@/features/vocabulary/api";
 import { Check, ChevronRight, ICON } from "@/ui/icons";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, Centered, ErrorText, Pill, ProgressBar, SectionTitle, TextLink } from "@/ui/components";
 import { makeStyles, radius, space, TOUCH, useTheme, type Accent } from "@/ui/theme";
 
@@ -82,7 +81,6 @@ export default function ChapterDetail() {
         options={{ title: book ? `${bookLabel(book)} · Kapitel ${c.number}` : `Kapitel ${c.number}` }}
       />
       <FormScroll contentContainerStyle={styles.page}>
-        <SavedNote queries={[chapter]} />
         <Card glass>
           <Pill label={STATUS_LABELS[status]} accent={statusAccent} icon={status === "completed" ? Check : undefined} />
           <Text style={styles.title} accessibilityRole="header">

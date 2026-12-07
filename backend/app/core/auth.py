@@ -112,7 +112,7 @@ def get_current_user(
         # signed out and throw away the answers it is waiting to upload.
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            "The sign-in service can't be reached right now. Please try again in a minute.",
+            "Something went wrong. Try again.",
             headers={"Retry-After": "30"},
         ) from exc
     except TokenRejected as exc:

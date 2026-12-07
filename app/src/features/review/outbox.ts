@@ -12,9 +12,6 @@ export type ReviewOut = components["schemas"]["ReviewOut"];
 
 const KEY = "review-outbox:v1";
 
-type Listener = (pending: number) => void;
-const listeners = new Set<Listener>();
-
 async function load(): Promise<ReviewIn[]> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
@@ -26,16 +23,6 @@ async function load(): Promise<ReviewIn[]> {
 
 async function save(items: ReviewIn[]): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify(items));
-  listeners.forEach((l) => l(items.length));
-}
-
-export async function pendingCount(): Promise<number> {
-  return (await load()).length;
-}
-
-export function subscribe(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
 }
 
 export async function enqueue(review: ReviewIn): Promise<void> {
@@ -44,7 +31,6 @@ export async function enqueue(review: ReviewIn): Promise<void> {
 
 export async function clearOutbox(): Promise<void> {
   await AsyncStorage.removeItem(KEY);
-  listeners.forEach((l) => l(0));
 }
 
 export type FlushResult = {

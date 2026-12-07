@@ -8,7 +8,6 @@ import { PronounceButton } from "@/features/vocabulary/PronounceButton";
 import { ConjugationCard, ExampleCard, Headword } from "@/features/vocabulary/WordCards";
 import { KIND_LABELS, fromDictionary, headword, useCreateWord } from "@/features/vocabulary/api";
 import { FormScroll } from "@/ui/FormScroll";
-import { SavedNote } from "@/ui/SavedNote";
 import { Text } from "@/ui/Text";
 import { Button, Card, Centered, ErrorText, Pill } from "@/ui/components";
 import { makeStyles, space, useTheme } from "@/ui/theme";
@@ -49,7 +48,6 @@ export default function DictionaryWordScreen() {
     <>
       <Stack.Screen options={{ title: e.lemma }} />
       <FormScroll contentContainerStyle={styles.page}>
-        <SavedNote queries={[word]} />
         <Card glass>
           <View style={styles.pills}>
             <Pill label={KIND_LABELS[e.kind]} accent={plain} />

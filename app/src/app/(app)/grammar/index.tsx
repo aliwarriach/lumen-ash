@@ -14,7 +14,6 @@ import {
 import { useMistakeSummary } from "@/features/mistakes/api";
 import { FormScroll } from "@/ui/FormScroll";
 import { Text } from "@/ui/Text";
-import { SavedNote } from "@/ui/SavedNote";
 import { Button, Card, ErrorText, SectionTitle } from "@/ui/components";
 import { ArrowRight, ChevronRight, ICON } from "@/ui/icons";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
@@ -39,7 +38,6 @@ export default function Grammar() {
       contentContainerStyle={styles.page}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
     >
-      <SavedNote queries={[weak, patterns, summary]} />
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button label="Log a mistake" onPress={() => router.push("/mistakes/new")} />

@@ -1,49 +1,20 @@
-import { View } from "react-native";
-
 import { Text } from "@/ui/Text";
-import { ProgressBar, TextLink } from "@/ui/components";
-import { makeStyles, space, useTheme } from "@/ui/theme";
+import { makeStyles } from "@/ui/theme";
 
-import { pauseDownload, resumeDownload, useDownloadState } from "./download";
-import { statusText } from "./sync";
+import { useDownloadState } from "./download";
 
-const BUSY = ["dictionary", "preparing", "recordings"];
-
-/** How far the offline download is, with a way to pause or resume it. */
-export function OfflineStatus({ hideWhenDone = false }: { hideWhenDone?: boolean }) {
+/** The offline download runs unseen. Only a full phone is mentioned: the learner can fix that. */
+export function OfflineStatus() {
   const styles = useStyles();
-  const colors = useTheme();
-  const state = useDownloadState();
-  const text = statusText(state);
-  const done = state.phase === "done";
-  if (!state.loaded || (done && hideWhenDone)) return null;
-  const action = done
-    ? null
-    : state.paused
-      ? { label: "Resume download", run: resumeDownload }
-      : BUSY.includes(state.phase)
-        ? { label: "Pause download", run: pauseDownload }
-        : state.phase === "idle"
-          ? null
-          : { label: "Try again", run: resumeDownload };
-  if (!text && !action) return null;
-  const measured = !state.paused && (state.phase === "dictionary" || state.phase === "recordings");
+  const { noSpace } = useDownloadState();
+  if (!noSpace) return null;
   return (
-    <View style={styles.box}>
-      {text && <Text style={styles.text}>{text}</Text>}
-      {measured && (
-        <ProgressBar
-          value={state.total ? state.done / state.total : 0}
-          color={colors.primary}
-          label="Offline download progress"
-        />
-      )}
-      {action && <TextLink label={action.label} onPress={() => void action.run()} />}
-    </View>
+    <Text style={styles.text}>
+      Not enough free space for the offline dictionary (about 250 MB is needed).
+    </Text>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  box: { gap: space.xs },
   text: { fontSize: 13, lineHeight: 18, color: colors.muted },
 }));

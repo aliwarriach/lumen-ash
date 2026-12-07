@@ -6,7 +6,6 @@ import { useA1Words, type A1Letter, type DictionaryListItem } from "@/features/d
 import { DictionaryRow } from "@/features/dictionary/DictionaryRow";
 import { OfflineStatus } from "@/features/dictionary/OfflineStatus";
 import { a1Rows, type A1Row } from "@/features/dictionary/rows";
-import { SavedNote } from "@/ui/SavedNote";
 import { Text } from "@/ui/Text";
 import { Button, Centered, ErrorText, Loading } from "@/ui/components";
 import { ICON, Search } from "@/ui/icons";
@@ -72,7 +71,7 @@ export function DictionaryBrowse() {
           </Text>
           <Text style={styles.subtitle}>Goethe A1 list · A–Z</Text>
         </View>
-        <OfflineStatus hideWhenDone />
+        <OfflineStatus />
       </View>
 
       {letters.length > 0 && (
@@ -122,7 +121,6 @@ export function DictionaryBrowse() {
           data={rows}
           keyExtractor={(r) => r.key}
           contentContainerStyle={styles.list}
-          ListHeaderComponent={<SavedNote queries={[words]} />}
           renderItem={({ item: row }) =>
             row.type === "letter" ? (
               <Text style={styles.letter} accessibilityRole="header">
@@ -137,9 +135,6 @@ export function DictionaryBrowse() {
             if (words.hasNextPage && !words.isFetching && !words.isError) void words.fetchNextPage();
           }}
           onEndReachedThreshold={0.6}
-          ListEmptyComponent={
-            <Text style={styles.footer}>The dictionary has not been loaded on the server yet.</Text>
-          }
           ListFooterComponent={
             words.isFetchNextPageError ? (
               <View style={styles.more}>

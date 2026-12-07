@@ -4,9 +4,8 @@ import { useCallback } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { savedNote } from "@/api/offline";
 import { useUpdateTask } from "@/features/capture/api";
-import { DASHBOARD_KEY, localToday, useDashboard, type Dashboard, type PlanItem } from "@/features/dashboard/api";
+import { DASHBOARD_KEY, useDashboard, type Dashboard, type PlanItem } from "@/features/dashboard/api";
 import { useTicks } from "@/features/dashboard/ticks";
 import { greeting, isDone, nextBadge, nextItem, weekStrip } from "@/features/dashboard/today";
 import { TodayIllustration } from "@/features/dashboard/TodayIllustration";
@@ -47,8 +46,6 @@ export default function Today() {
   }
 
   const data = board.data;
-  const stale = data.date !== localToday();
-  const note = savedNote([board]) ?? (stale ? "Showing your last saved plan." : null);
   const onTick = (item: PlanItem) =>
     item.kind === "class_task" && item.class_task_id
       ? // Class tasks are saved on the server, so ticking one saves it there.
@@ -62,11 +59,6 @@ export default function Today() {
         <RefreshControl refreshing={board.isRefetching} onRefresh={() => void board.refetch()} />
       }
     >
-      {note && (
-        <Text style={styles.note} accessibilityLiveRegion="polite">
-          {note}
-        </Text>
-      )}
       <MainCard data={data} ticked={ticked} />
       <Numbers data={data} />
       <ThisWeek data={data} />
@@ -374,7 +366,6 @@ const DOT = 36;
 
 const useStyles = makeStyles((colors) => ({
   page: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xl, gap: space.section },
-  note: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.warning },
   // Text styles from the type scale.
   greeting: { fontSize: 26, lineHeight: 32, fontWeight: "800" },
   sectionTitle: { fontSize: 17, lineHeight: 24, fontWeight: "800" },

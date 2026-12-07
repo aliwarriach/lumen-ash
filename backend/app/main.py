@@ -22,6 +22,7 @@ from app.dictionary.browse import router as dictionary_browse_router
 from app.dictionary.pack import router as dictionary_pack_router
 from app.dictionary.router import router as dictionary_router
 from app.exams.router import router as exams_router
+from app.goethe.router import router as goethe_router
 from app.grammar.router import router as grammar_router
 from app.mistakes.router import router as mistakes_router
 from app.progress.router import router as progress_router
@@ -32,10 +33,7 @@ from app.vocabulary.router import router as vocabulary_router
 
 log = logging.getLogger(__name__)
 
-DATABASE_DOWN = (
-    "The database can't be reached right now. Please try again in a minute. If this goes on, "
-    "the Supabase project may be paused: it needs restoring from the Supabase dashboard."
-)
+DATABASE_DOWN = "Something's wrong on our side. Try again in a minute."
 
 
 async def database_down_handler(_: Request, exc: Exception) -> JSONResponse:
@@ -90,6 +88,7 @@ def create_app() -> FastAPI:
     app.include_router(community_router)
     app.include_router(sentences_router)
     app.include_router(progress_router)
+    app.include_router(goethe_router)
     app.add_exception_handler(AiError, ai_error_handler)
     for database_error in (OperationalError, InterfaceError, PoolTimeoutError):
         app.add_exception_handler(database_error, database_down_handler)
