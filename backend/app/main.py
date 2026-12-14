@@ -29,6 +29,7 @@ from app.progress.router import router as progress_router
 from app.review.router import router as review_router
 from app.scanner.router import router as scanner_router
 from app.sentences.router import router as sentences_router
+from app.speaking.router import router as speaking_router
 from app.vocabulary.router import router as vocabulary_router
 
 log = logging.getLogger(__name__)
@@ -87,6 +88,7 @@ def create_app() -> FastAPI:
     app.include_router(scanner_router)
     app.include_router(community_router)
     app.include_router(sentences_router)
+    app.include_router(speaking_router)
     app.include_router(progress_router)
     app.include_router(goethe_router)
     app.add_exception_handler(AiError, ai_error_handler)

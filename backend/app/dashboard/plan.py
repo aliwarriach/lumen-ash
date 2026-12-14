@@ -112,6 +112,15 @@ class ExamPick:
 
 
 @dataclass(frozen=True)
+class PlanWord:
+    """A word the learner could be asked to say aloud today. `weak`: they got it wrong lately."""
+
+    id: str
+    text: str
+    weak: bool
+
+
+@dataclass(frozen=True)
 class PlanInputs:
     review: ReviewInfo
     grammar: GrammarPick | None = None
@@ -122,6 +131,7 @@ class PlanInputs:
     current_chapter_number: int | None = None
     speaking_words: list[str] = field(default_factory=list)
     speaking_words_are_weak: bool = False
+    speaking_pool: list[PlanWord] = field(default_factory=list)
     writing_task: TaskInfo | None = None  # the oldest task that isn't done yet
     sentences_today: int = 0
     exam: ExamPick | None = None
@@ -144,6 +154,8 @@ class PlanItem:
     class_task_id: UUID | None = None
     url: str | None = None
     words: list[str] = field(default_factory=list)
+    # Speaking only: the words the phone chooses today's from (see the app's Today words).
+    word_pool: list[PlanWord] = field(default_factory=list)
 
 
 @dataclass
@@ -322,6 +334,7 @@ def _speaking_item(i: PlanInputs) -> PlanItem:
             SPEAKING_MINUTES,
             done=None,
             words=i.speaking_words,
+            word_pool=i.speaking_pool,
         )
     return PlanItem(
         "speaking",

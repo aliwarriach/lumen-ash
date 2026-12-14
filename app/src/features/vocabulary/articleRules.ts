@@ -1,6 +1,7 @@
 // The Words tab's article quiz and filter: plain rules over the learner's own nouns, no AI.
 // Pure functions, no React Native, so they are tested with node:test (tests/article-rules.test.ts).
 import type { components } from "../../api/schema";
+import { pickRound, type PickerState } from "../practice/picker";
 
 type Article = components["schemas"]["Article"];
 
@@ -33,14 +34,18 @@ export function quizNouns<T extends WordLike>(words: readonly T[]): (T & { artic
   );
 }
 
-/** A random round of up to `size` different nouns (Fisher-Yates; `random` is injectable for tests). */
-export function pickRound<T>(pool: readonly T[], size = ROUND_SIZE, random: () => number = Math.random): T[] {
-  const copy = [...pool];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
-  }
-  return copy.slice(0, size);
+/**
+ * One round of up to `size` different nouns, from the shared picker: der, die and das are balanced,
+ * a noun just asked is held back, and one answered wrongly comes back sooner. What the picker
+ * remembers stays on the phone; `random` is injectable for tests.
+ */
+export function pickArticleRound<T extends { id: string; article: Article }>(
+  pool: readonly T[],
+  state: PickerState,
+  random?: () => number,
+  size = ROUND_SIZE,
+): T[] {
+  return pickRound(pool, { size, state, id: (w) => w.id, group: (w) => w.article, random });
 }
 
 /** "das Fenster · die Fenster": shown after an answer. */

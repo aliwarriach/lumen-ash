@@ -7,6 +7,7 @@ from app.dashboard.plan import (
     PlanInputs,
     PlanItem,
     PlanKind,
+    PlanWord,
     ResourceInfo,
     ReviewInfo,
     TaskInfo,
@@ -201,6 +202,17 @@ def test_speaking_names_the_words_and_says_where_they_came_from() -> None:
     assert speaking(speaking_words=["die Lampe"])[1].startswith("Your newest words.")
     title, why, words = speaking()
     assert title == "Speak German aloud for 5 minutes" and words == []
+
+
+def test_speaking_carries_the_pool_the_phone_chooses_from_and_nothing_else_does() -> None:
+    pool = [PlanWord("a", "der Tisch", True), PlanWord("b", "die Lampe", False)]
+    plan = build_plan(PlanInputs(review=NOTHING, speaking_words=["der Tisch"], speaking_pool=pool))
+    speaking = next(i for i in plan.items if i.kind == PlanKind.SPEAKING)
+    assert speaking.word_pool == pool
+    assert all(i.word_pool == [] for i in plan.items if i.kind != PlanKind.SPEAKING)
+    # Without words there is no pool, even if one is given: the generic item has none to show.
+    bare = build_plan(PlanInputs(review=NOTHING, speaking_pool=pool))
+    assert next(i for i in bare.items if i.kind == PlanKind.SPEAKING).word_pool == []
 
 
 # --- Streak and "am I on track?" -----------------------------------------------------------------

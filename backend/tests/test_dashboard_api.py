@@ -220,6 +220,27 @@ def test_weak_patterns_and_words_come_from_the_learners_own_mistakes(
     speaking = item(board, "speaking")
     assert speaking is not None and speaking["words"] == ["der Tisch"]
     assert "got wrong most recently" in speaking["why"]
+    # The phone chooses today's words from the pool: the weak word first, then the other words.
+    assert [(w["text"], w["weak"]) for w in speaking["word_pool"]] == [("der Tisch", True)]
+    assert speaking["word_pool"][0]["id"] == tisch["id"]
+
+
+def test_the_speaking_pool_is_the_weak_words_then_the_newest_without_repeats(
+    client: TestClient, as_user: SwitchUser, clock: Clock
+) -> None:
+    tisch = add_word(client, TISCH)
+    gehen = add_word(client, GEHEN)
+    answer(client, card_of(client, "produce", tisch["id"]), rating=3, text="Tisch")  # no article
+
+    speaking = item(dashboard(client), "speaking")
+    assert speaking is not None
+    pool = [(w["text"], w["weak"]) for w in speaking["word_pool"]]
+    assert pool[0] == ("der Tisch", True)
+    assert ("gehen", False) in pool and len(pool) == 2, "the weak word is not listed twice"
+    assert {w["id"] for w in speaking["word_pool"]} == {tisch["id"], gehen["id"]}
+
+    # Another item never carries a pool, and a learner with no words has none either.
+    assert item(dashboard(client), "listening")["word_pool"] == []  # type: ignore[index]
 
 
 def test_with_nothing_wrong_the_grammar_item_picks_a_thin_pattern_from_the_current_chapter(

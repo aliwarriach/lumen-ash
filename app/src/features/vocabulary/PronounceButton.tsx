@@ -15,6 +15,11 @@ type Props = {
   audioUrl?: string | null;
   /** Play the recording or nothing: the Dictionary never uses the phone's voice. */
   recordingOnly?: boolean;
+  /** What the button says while a recording will play. The Dictionary's are native speakers. */
+  recordingLabel?: string;
+  /** What a screen reader says. Without it the button names the German, so give one wherever the
+   * German is hidden on purpose. */
+  accessibilityLabel?: string;
 };
 
 /** Speaks with an installed German voice if there is one; says so in the log if there is none. */
@@ -46,7 +51,7 @@ export function PronounceButton(props: Props) {
   return <WordButton key={props.audioUrl ?? ""} {...props} />;
 }
 
-function WordButton({ text, audioUrl, recordingOnly = false }: Props) {
+function WordButton({ text, audioUrl, recordingOnly = false, recordingLabel = "Native speaker", accessibilityLabel }: Props) {
   const colors = useTheme();
   const styles = useStyles();
   // The player only gets files on the phone. Wikimedia refuses its requests, which don't say what
@@ -107,7 +112,7 @@ function WordButton({ text, audioUrl, recordingOnly = false }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Pronounce ${text}`}
+      accessibilityLabel={accessibilityLabel ?? `Pronounce ${text}`}
       onPress={speak}
       disabled={waiting && !failed}
       accessibilityState={{ disabled: waiting && !failed }}
@@ -116,7 +121,7 @@ function WordButton({ text, audioUrl, recordingOnly = false }: Props) {
     >
       <Volume2 size={ICON.inline} color={colors.onPrimaryContainer} />
       <Text style={styles.label}>
-        {hasRecording ? "Native speaker" : !waiting ? "Phone voice" : failed ? "Couldn't load. Tap to retry" : "Loading recording…"}
+        {hasRecording ? recordingLabel : !waiting ? "Phone voice" : failed ? "Couldn't load. Tap to retry" : "Loading recording…"}
       </Text>
     </Pressable>
   );

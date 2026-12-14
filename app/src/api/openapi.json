@@ -3437,7 +3437,7 @@
           "sentences"
         ],
         "summary": "List Lessons",
-        "description": "The sentence lessons in course order, then the learner's own words (if they have any\nsuitable example sentences), each with the learner's best score.",
+        "description": "The sentence lessons in course order, then the learner's own words (if they have any\nsuitable example sentences). A Kapitel lists its levels and its sections, each with the\nnumber of exercises and the learner's best score in it.",
         "operationId": "list_lessons_sentences_lessons_get",
         "responses": {
           "200": {
@@ -3515,7 +3515,7 @@
           "sentences"
         ],
         "summary": "Save Result",
-        "description": "Records one finished round: keeps the best score and the latest.",
+        "description": "Records one finished round in its scope (a level, a section, or the whole lesson): keeps\nthe best score and the latest.",
         "operationId": "save_result_sentences_lessons__lesson_id__result_post",
         "security": [
           {
@@ -3551,6 +3551,126 @@
                 "schema": {
                   "$ref": "#/components/schemas/LessonSummaryOut"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/speaking/topics": {
+      "get": {
+        "tags": [
+          "speaking"
+        ],
+        "summary": "List Topics",
+        "description": "The speaking topics, each with how many question and answer pairs it has.",
+        "operationId": "list_topics_speaking_topics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpeakingTopicSummaryOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Topics Speaking Topics Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/speaking/topics/{topic_id}": {
+      "get": {
+        "tags": [
+          "speaking"
+        ],
+        "summary": "Get Topic",
+        "description": "One topic with all its pairs: the English, the German and where each sound comes from.",
+        "operationId": "get_topic_speaking_topics__topic_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakingTopicOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/speaking/audio/{sentence_id}.mp3": {
+      "get": {
+        "tags": [
+          "speaking"
+        ],
+        "summary": "Get Audio",
+        "description": "A recording we may copy, unaltered. Public, like the Tatoeba page it comes from: the phone\nsaves the file with a plain download that carries no login. Only the recordings named in the\ntopics can be asked for, never a path.",
+        "operationId": "get_audio_speaking_audio__sentence_id__mp3_get",
+        "parameters": [
+          {
+            "name": "sentence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sentence Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -6451,6 +6571,14 @@
             "type": "string",
             "title": "Topic"
           },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceSectionOut"
+            },
+            "type": "array",
+            "title": "Sections",
+            "description": "In book order; empty for my words"
+          },
           "exercises": {
             "items": {
               "$ref": "#/components/schemas/SentenceExerciseOut"
@@ -6465,6 +6593,7 @@
           "book_chapter",
           "title",
           "topic",
+          "sections",
           "exercises"
         ],
         "title": "LessonOut"
@@ -6482,6 +6611,13 @@
             "maximum": 100.0,
             "minimum": 1.0,
             "title": "Total"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Scope",
+            "description": "level:<level> or section:<key> (from the lesson list); older app versions send none and are saved as the whole lesson",
+            "default": "lesson"
           },
           "request_id": {
             "anyOf": [
@@ -6544,7 +6680,7 @@
               }
             ],
             "title": "Best Right",
-            "description": "null until the lesson has been done once"
+            "description": "Whole-lesson score: rounds saved before levels and sections, and my words"
           },
           "last_right": {
             "anyOf": [
@@ -6560,6 +6696,22 @@
           "rounds": {
             "type": "integer",
             "title": "Rounds"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceScopeOut"
+            },
+            "type": "array",
+            "title": "Levels",
+            "description": "Easy, Medium, Hard; empty for my words"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceScopeOut"
+            },
+            "type": "array",
+            "title": "Sections",
+            "description": "In book order; empty for my words"
           }
         },
         "type": "object",
@@ -6571,7 +6723,9 @@
           "exercise_count",
           "best_right",
           "last_right",
-          "rounds"
+          "rounds",
+          "levels",
+          "sections"
         ],
         "title": "LessonSummaryOut"
       },
@@ -7893,6 +8047,14 @@
             },
             "type": "array",
             "title": "Words"
+          },
+          "word_pool": {
+            "items": {
+              "$ref": "#/components/schemas/PlanWordOut"
+            },
+            "type": "array",
+            "title": "Word Pool",
+            "description": "Speaking: the words to choose today's from (weak ones first). Empty for other items; the phone picks and falls back to `words` when it is empty"
           }
         },
         "type": "object",
@@ -7909,7 +8071,8 @@
           "task_id",
           "class_task_id",
           "url",
-          "words"
+          "words",
+          "word_pool"
         ],
         "title": "PlanItemOut"
       },
@@ -7965,6 +8128,32 @@
           "note"
         ],
         "title": "PlanOut"
+      },
+      "PlanWordOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The saved word's id: what the phone's counts are kept under"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "As said aloud, with its article"
+          },
+          "weak": {
+            "type": "boolean",
+            "title": "Weak",
+            "description": "Got it wrong in the last 30 days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "weak"
+        ],
+        "title": "PlanWordOut"
       },
       "PracticeAnswerIn": {
         "properties": {
@@ -10013,6 +10202,29 @@
           "why": {
             "type": "string",
             "title": "Why"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section",
+            "description": "The section key; null for the learner's own words"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SentenceLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for the learner's own words"
           }
         },
         "type": "object",
@@ -10028,7 +10240,9 @@
           "answers",
           "end",
           "hint",
-          "why"
+          "why",
+          "section",
+          "level"
         ],
         "title": "SentenceExerciseOut"
       },
@@ -10042,6 +10256,107 @@
           "frame"
         ],
         "title": "SentenceKind"
+      },
+      "SentenceLevel": {
+        "type": "string",
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "title": "SentenceLevel"
+      },
+      "SentenceScopeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The level or the section key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "description": "Send this with a round's result: level:<level> or section:<key>"
+          },
+          "exercise_count": {
+            "type": "integer",
+            "title": "Exercise Count"
+          },
+          "best_right": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Right",
+            "description": "null until a round in this scope is done"
+          },
+          "last_right": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Right"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Exercises in the latest round"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "scope",
+          "exercise_count",
+          "best_right",
+          "last_right",
+          "total",
+          "rounds"
+        ],
+        "title": "SentenceScopeOut",
+        "description": "One way to practise a Kapitel (a level or a section) with the learner's score in it."
+      },
+      "SentenceSectionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "SentenceSectionOut"
       },
       "Skill": {
         "type": "string",
@@ -10100,6 +10415,155 @@
           "ai"
         ],
         "title": "Source"
+      },
+      "SpeakingCardOut": {
+        "properties": {
+          "english": {
+            "type": "string",
+            "title": "English"
+          },
+          "german": {
+            "type": "string",
+            "title": "German"
+          },
+          "audio_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Path",
+            "description": "A recording we may play, e.g. /speaking/audio/480.mp3; null otherwise (the phone's German voice is used instead)"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit",
+            "description": "Who recorded it and under which licence"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url",
+            "description": "Where the sentence can be heard or its credit read"
+          },
+          "link_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "english",
+          "german",
+          "audio_path",
+          "credit",
+          "link_url",
+          "link_label"
+        ],
+        "title": "SpeakingCardOut"
+      },
+      "SpeakingPairOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "$ref": "#/components/schemas/SpeakingCardOut"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/SpeakingCardOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "answer"
+        ],
+        "title": "SpeakingPairOut"
+      },
+      "SpeakingTopicOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subtitle": {
+            "type": "string",
+            "title": "Subtitle"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/SpeakingPairOut"
+            },
+            "type": "array",
+            "title": "Pairs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "subtitle",
+          "pairs"
+        ],
+        "title": "SpeakingTopicOut"
+      },
+      "SpeakingTopicSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subtitle": {
+            "type": "string",
+            "title": "Subtitle"
+          },
+          "pair_count": {
+            "type": "integer",
+            "title": "Pair Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "subtitle",
+          "pair_count"
+        ],
+        "title": "SpeakingTopicSummaryOut"
       },
       "StageCount": {
         "properties": {

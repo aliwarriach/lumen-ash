@@ -14,6 +14,7 @@ import {
 } from "@/features/coach/api";
 import { CheckResultView } from "@/features/coach/CheckResultView";
 import { useLessons, type LessonSummary } from "@/features/sentences/api";
+import { WHOLE_LESSON, isStarted, roundsDone } from "@/features/sentences/rounds";
 import { Button, Card, Chips, ErrorText, Field, IconLabel, Pill } from "@/ui/components";
 import { FormScroll } from "@/ui/FormScroll";
 import { Check, ChevronDown, ChevronRight, ChevronUp, ICON } from "@/ui/icons";
@@ -33,7 +34,7 @@ export default function Sentences() {
   const lessons = useLessons();
   const [freeOpen, setFreeOpen] = useState(false);
   // The lesson to do next (the first with exercises you have not started) is the one glass card.
-  const next = lessons.data?.find((l) => l.exercise_count > 0 && l.best_right === null)?.id;
+  const next = lessons.data?.find((l) => l.exercise_count > 0 && !isStarted(l))?.id;
 
   return (
     <FormScroll contentContainerStyle={styles.page}>
@@ -66,14 +67,23 @@ function LessonRow({ lesson: l, next }: { lesson: LessonSummary; next: boolean }
   const colors = useTheme();
   const mine = l.book_chapter === null;
   const empty = l.exercise_count === 0;
-  const started = l.best_right !== null;
-  const score = started ? `Best: ${l.best_right} of ${l.exercise_count}` : "Not started";
+  const started = isStarted(l);
+  const rounds = roundsDone(l);
+  const score = started ? `${rounds} round${rounds === 1 ? "" : "s"} done` : "Not started";
   const where = mine ? "Your words" : `Kapitel ${l.book_chapter}`;
+  const sections = l.sections.filter((s) => s.exercise_count > 0).length;
+  const size = mine
+    ? `${l.exercise_count} exercises`
+    : `${l.exercise_count} exercises in ${sections} section${sections === 1 ? "" : "s"}`;
   return (
     <Card
       glass={next}
-      onPress={() => router.push({ pathname: "/sentences/[id]", params: { id: l.id } })}
-      label={`${where}, ${l.title}. ${l.topic}. ${empty ? "Add words first" : `${l.exercise_count} exercises. ${score}`}`}
+      onPress={() =>
+        mine
+          ? router.push({ pathname: "/sentences/[id]/round", params: { id: l.id, scope: WHOLE_LESSON } })
+          : router.push({ pathname: "/sentences/[id]", params: { id: l.id } })
+      }
+      label={`${where}, ${l.title}. ${l.topic}. ${empty ? "Add words first" : `${size}. ${score}`}`}
     >
       <View style={styles.lessonTop}>
         <Text style={styles.chapter}>{where}</Text>
@@ -87,7 +97,7 @@ function LessonRow({ lesson: l, next }: { lesson: LessonSummary; next: boolean }
         <ChevronRight size={ICON.bar} color={colors.muted} />
       </View>
       <View style={styles.lessonTop}>
-        <Text style={styles.muted}>{empty ? "Add words first" : `${l.exercise_count} exercises`}</Text>
+        <Text style={styles.muted}>{empty ? "Add words first" : size}</Text>
         {!empty &&
           (started ? (
             <Pill label={score} accent={colors.green} icon={Check} />

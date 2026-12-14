@@ -22,6 +22,7 @@ from app.dashboard.plan import (
     ExamPick,
     GrammarPick,
     PlanInputs,
+    PlanWord,
     ResourceInfo,
     ReviewInfo,
     TaskInfo,
@@ -57,13 +58,14 @@ from app.mistakes.models import Mistake
 from app.review import service as review_service
 from app.review.models import ReviewLog
 from app.sentences.models import SentenceResult
-from app.vocabulary.forms import WordKind
+from app.vocabulary.forms import Article, WordKind
 from app.vocabulary.models import VocabWord, WordStage
 
 HISTORY_DAYS = 400  # how far back a streak can reach
 WEAK_WINDOW = timedelta(days=30)
 MAX_WEAK = 3
 SPEAKING_WORDS = 5
+SPEAKING_POOL = 30  # the words the phone chooses today's five from
 
 NO_TEST_MESSAGE = "No test coming up. Add a test date to see a countdown and how ready you are."
 REVISION_DONE_CARDS = 5  # reviewing this many cards from the revision chapter ticks the item
@@ -196,7 +198,9 @@ def _display(word: VocabWord) -> str:
     return word.german
 
 
-async def _weak_words(session: AsyncSession, user_id: UUID, now: datetime) -> list[WeakWordOut]:
+async def _weak_words(
+    session: AsyncSession, user_id: UUID, now: datetime, limit: int = SPEAKING_WORDS
+) -> list[WeakWordOut]:
     wrong = func.count().filter(ReviewLog.correct.is_(False))
     attempts = func.count()
     rows = await session.execute(
@@ -210,7 +214,7 @@ async def _weak_words(session: AsyncSession, user_id: UUID, now: datetime) -> li
         .group_by(ReviewLog.word_id)
         .having(wrong > 0)
         .order_by(wrong.desc(), (wrong * 1.0 / attempts).desc(), ReviewLog.word_id)
-        .limit(SPEAKING_WORDS)
+        .limit(limit)
     )
     found = rows.all()
     words = {
@@ -231,6 +235,29 @@ async def _weak_words(session: AsyncSession, user_id: UUID, now: datetime) -> li
         for word_id, n_wrong, n_attempts in found
         if word_id in words
     ]
+
+
+def _said(article: Article | None, german: str) -> str:
+    return f"{article.value} {german}" if article else german
+
+
+async def _speaking_pool(session: AsyncSession, user_id: UUID, now: datetime) -> list[PlanWord]:
+    """The words today's speaking item can show: the ones got wrong lately, then the newest."""
+    weak = await _weak_words(session, user_id, now, SPEAKING_POOL)
+    pool = [PlanWord(str(w.id), _said(w.article, w.german), True) for w in weak]
+    have = {w.id for w in weak}
+    newest = await session.scalars(
+        select(VocabWord)
+        .where(VocabWord.user_id == user_id)
+        .order_by(VocabWord.created_at.desc())
+        .limit(SPEAKING_POOL)
+    )
+    for word in newest:
+        if len(pool) >= SPEAKING_POOL:
+            break
+        if word.id not in have:
+            pool.append(PlanWord(str(word.id), _display(word), False))
+    return pool
 
 
 # --- Grammar ---
@@ -485,6 +512,7 @@ async def build_dashboard(
             current_chapter_number=current_number,
             speaking_words=speaking,
             speaking_words_are_weak=bool(weak_words),
+            speaking_pool=await _speaking_pool(session, user_id, now),
             writing_task=TaskInfo(open_task.id, open_task.prompt, open_task.min_sentences)
             if open_task
             else None,

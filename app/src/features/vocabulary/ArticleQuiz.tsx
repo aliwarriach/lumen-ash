@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { forget, nextRound, recordAnswer, type PickerState } from "@/features/practice/picker";
+import { loadPicker, savePicker } from "@/features/practice/pickerStore";
 import { ArticleButtons, type ButtonState } from "@/features/vocabulary/ArticleButtons";
 import { nounColor } from "@/features/vocabulary/Noun";
-import { GENDER, answerLine, pickRound, scoreLine, type ArticleFilter } from "@/features/vocabulary/articleRules";
+import { GENDER, answerLine, pickArticleRound, scoreLine, type ArticleFilter } from "@/features/vocabulary/articleRules";
 import type { Article, Word } from "@/features/vocabulary/api";
 import { Button } from "@/ui/components";
 import { Celebration } from "@/ui/Celebration";
@@ -16,19 +18,51 @@ import { makeStyles, space, TOUCH, useTheme } from "@/ui/theme";
 
 type QuizWord = Word & { article: Article };
 
+/** Where the picker keeps this quiz's counts on the phone. */
+const PICKER_ID = "article-quiz";
+
 /**
  * "Which article?": one of the learner's own nouns at a time, with der / die / das to pick from.
- * A round is up to ten nouns. Practice only: it does not change a word's review schedule (the
- * Review tab's cards do that).
+ * A round is up to ten nouns, chosen by the picker so rounds don't repeat and nouns you got wrong
+ * come back sooner; what it remembers stays on the phone. Practice only: it does not change a
+ * word's review schedule (the Review tab's cards do that).
  */
 export function ArticleQuiz({ pool }: { pool: QuizWord[] }) {
   const styles = useStyles();
   const colors = useTheme();
-  const [round, setRound] = useState(() => pickRound(pool));
+  const [round, setRound] = useState<QuizWord[] | null>(null);
+  const picker = useRef<PickerState | null>(null);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Article | null>(null);
   const [score, setScore] = useState(0);
   const reduce = useReduceMotion();
+
+  /** Starts a round: counted under a new round number, stored before the first answer. */
+  function start(): QuizWord[] {
+    if (!picker.current) return pool;
+    picker.current = nextRound(picker.current);
+    void savePicker(PICKER_ID, picker.current);
+    return pickArticleRound(pool, picker.current);
+  }
+
+  useEffect(() => {
+    if (round) return;
+    let live = true;
+    void loadPicker(PICKER_ID).then((state) => {
+      if (!live) return;
+      // Counts of nouns the learner has deleted are dropped.
+      picker.current = forget(state, pool.map((w) => w.id));
+      setRound(start());
+    });
+    return () => {
+      live = false;
+    };
+    // Picked once, when the stored counts are there; "Another round" picks the next one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round]);
+
+  // The stored counts are read in a blink; nothing is shown meanwhile.
+  if (!round) return null;
 
   if (index >= round.length) {
     return (
@@ -47,7 +81,7 @@ export function ArticleQuiz({ pool }: { pool: QuizWord[] }) {
           label="Another round"
           icon={RotateCcw}
           onPress={() => {
-            setRound(pickRound(pool));
+            setRound(start());
             setIndex(0);
             setScore(0);
             setPicked(null);
@@ -68,6 +102,10 @@ export function ArticleQuiz({ pool }: { pool: QuizWord[] }) {
     if (answered) return;
     setPicked(a);
     if (a === word.article) setScore((n) => n + 1);
+    if (picker.current) {
+      picker.current = recordAnswer(picker.current, word.id, a === word.article);
+      void savePicker(PICKER_ID, picker.current);
+    }
   }
 
   return (

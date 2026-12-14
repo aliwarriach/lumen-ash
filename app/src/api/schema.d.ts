@@ -1013,7 +1013,8 @@ export interface paths {
         /**
          * List Lessons
          * @description The sentence lessons in course order, then the learner's own words (if they have any
-         *     suitable example sentences), each with the learner's best score.
+         *     suitable example sentences). A Kapitel lists its levels and its sections, each with the
+         *     number of exercises and the learner's best score in it.
          */
         get: operations["list_lessons_sentences_lessons_get"];
         put?: never;
@@ -1052,9 +1053,72 @@ export interface paths {
         put?: never;
         /**
          * Save Result
-         * @description Records one finished round: keeps the best score and the latest.
+         * @description Records one finished round in its scope (a level, a section, or the whole lesson): keeps
+         *     the best score and the latest.
          */
         post: operations["save_result_sentences_lessons__lesson_id__result_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/speaking/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Topics
+         * @description The speaking topics, each with how many question and answer pairs it has.
+         */
+        get: operations["list_topics_speaking_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/speaking/topics/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Topic
+         * @description One topic with all its pairs: the English, the German and where each sound comes from.
+         */
+        get: operations["get_topic_speaking_topics__topic_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/speaking/audio/{sentence_id}.mp3": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Audio
+         * @description A recording we may copy, unaltered. Public, like the Tatoeba page it comes from: the phone
+         *     saves the file with a plain download that carries no login. Only the recordings named in the
+         *     topics can be asked for, never a path.
+         */
+        get: operations["get_audio_speaking_audio__sentence_id__mp3_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2151,6 +2215,11 @@ export interface components {
             title: string;
             /** Topic */
             topic: string;
+            /**
+             * Sections
+             * @description In book order; empty for my words
+             */
+            sections: components["schemas"]["SentenceSectionOut"][];
             /** Exercises */
             exercises: components["schemas"]["SentenceExerciseOut"][];
         };
@@ -2160,6 +2229,12 @@ export interface components {
             right: number;
             /** Total */
             total: number;
+            /**
+             * Scope
+             * @description level:<level> or section:<key> (from the lesson list); older app versions send none and are saved as the whole lesson
+             * @default lesson
+             */
+            scope: string;
             /**
              * Request Id
              * @description Made by the app; a resent round with the same id counts once
@@ -2183,13 +2258,23 @@ export interface components {
             exercise_count: number;
             /**
              * Best Right
-             * @description null until the lesson has been done once
+             * @description Whole-lesson score: rounds saved before levels and sections, and my words
              */
             best_right: number | null;
             /** Last Right */
             last_right: number | null;
             /** Rounds */
             rounds: number;
+            /**
+             * Levels
+             * @description Easy, Medium, Hard; empty for my words
+             */
+            levels: components["schemas"]["SentenceScopeOut"][];
+            /**
+             * Sections
+             * @description In book order; empty for my words
+             */
+            sections: components["schemas"]["SentenceScopeOut"][];
         };
         /** LookupOut */
         LookupOut: {
@@ -2620,6 +2705,11 @@ export interface components {
             url: string | null;
             /** Words */
             words: string[];
+            /**
+             * Word Pool
+             * @description Speaking: the words to choose today's from (weak ones first). Empty for other items; the phone picks and falls back to `words` when it is empty
+             */
+            word_pool: components["schemas"]["PlanWordOut"][];
         };
         /**
          * PlanKind
@@ -2639,6 +2729,24 @@ export interface components {
             remaining_minutes: number;
             /** Note */
             note: string | null;
+        };
+        /** PlanWordOut */
+        PlanWordOut: {
+            /**
+             * Id
+             * @description The saved word's id: what the phone's counts are kept under
+             */
+            id: string;
+            /**
+             * Text
+             * @description As said aloud, with its article
+             */
+            text: string;
+            /**
+             * Weak
+             * @description Got it wrong in the last 30 days
+             */
+            weak: boolean;
         };
         /** PracticeAnswerIn */
         PracticeAnswerIn: {
@@ -3378,12 +3486,65 @@ export interface components {
             hint: string;
             /** Why */
             why: string;
+            /**
+             * Section
+             * @description The section key; null for the learner's own words
+             */
+            section: string | null;
+            /** @description Null for the learner's own words */
+            level: components["schemas"]["SentenceLevel"] | null;
         };
         /**
          * SentenceKind
          * @enum {string}
          */
         SentenceKind: "order" | "bank" | "choice" | "fill" | "frame";
+        /**
+         * SentenceLevel
+         * @enum {string}
+         */
+        SentenceLevel: "easy" | "medium" | "hard";
+        /**
+         * SentenceScopeOut
+         * @description One way to practise a Kapitel (a level or a section) with the learner's score in it.
+         */
+        SentenceScopeOut: {
+            /**
+             * Key
+             * @description The level or the section key
+             */
+            key: string;
+            /** Title */
+            title: string;
+            /**
+             * Scope
+             * @description Send this with a round's result: level:<level> or section:<key>
+             */
+            scope: string;
+            /** Exercise Count */
+            exercise_count: number;
+            /**
+             * Best Right
+             * @description null until a round in this scope is done
+             */
+            best_right: number | null;
+            /** Last Right */
+            last_right: number | null;
+            /**
+             * Total
+             * @description Exercises in the latest round
+             */
+            total: number | null;
+            /** Rounds */
+            rounds: number;
+        };
+        /** SentenceSectionOut */
+        SentenceSectionOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        };
         /**
          * Skill
          * @description Skills a test result can be broken down by. Reading, listening, writing and speaking are
@@ -3410,6 +3571,59 @@ export interface components {
          * @enum {string}
          */
         Source: "languagetool" | "rules" | "ai";
+        /** SpeakingCardOut */
+        SpeakingCardOut: {
+            /** English */
+            english: string;
+            /** German */
+            german: string;
+            /**
+             * Audio Path
+             * @description A recording we may play, e.g. /speaking/audio/480.mp3; null otherwise (the phone's German voice is used instead)
+             */
+            audio_path: string | null;
+            /**
+             * Credit
+             * @description Who recorded it and under which licence
+             */
+            credit: string | null;
+            /**
+             * Link Url
+             * @description Where the sentence can be heard or its credit read
+             */
+            link_url: string | null;
+            /** Link Label */
+            link_label: string | null;
+        };
+        /** SpeakingPairOut */
+        SpeakingPairOut: {
+            /** Id */
+            id: string;
+            question: components["schemas"]["SpeakingCardOut"];
+            answer: components["schemas"]["SpeakingCardOut"];
+        };
+        /** SpeakingTopicOut */
+        SpeakingTopicOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string;
+            /** Pairs */
+            pairs: components["schemas"]["SpeakingPairOut"][];
+        };
+        /** SpeakingTopicSummaryOut */
+        SpeakingTopicSummaryOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string;
+            /** Pair Count */
+            pair_count: number;
+        };
         /** StageCount */
         StageCount: {
             stage: components["schemas"]["WordStage"];
@@ -5861,6 +6075,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LessonSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_topics_speaking_topics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakingTopicSummaryOut"][];
+                };
+            };
+        };
+    };
+    get_topic_speaking_topics__topic_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakingTopicOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audio_speaking_audio__sentence_id__mp3_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sentence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

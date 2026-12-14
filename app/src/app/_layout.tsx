@@ -14,8 +14,10 @@ import { KEEP_FOR_MS, KEPT_ROOTS, chunkedStorage, serializeSaved, shouldKeep } f
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { clearTaskReminders } from "@/features/capture/reminders";
 import { clearTicks } from "@/features/dashboard/ticks";
+import { clearTodayWords } from "@/features/dashboard/useTodayWords";
 import { clearReminder } from "@/features/reminders/reminder";
 import { clearOutbox } from "@/features/review/outbox";
+import { clearPickers } from "@/features/practice/pickerStore";
 import { clearChanges, waitingChanges } from "@/features/sync/outbox";
 import { syncNow } from "@/features/sync/run";
 import { envProblems } from "@/lib/env";
@@ -55,11 +57,11 @@ const persister = createAsyncStoragePersister({
 const persistOptions = {
   persister,
   maxAge: KEEP_FOR_MS,
-  // Change this whenever any saved response changes shape (v5: exam practice items gained a
-  // source and a group). Data saved under another buster is thrown away on start, so an old copy
-  // can never be drawn by a screen that expects new fields, which would crash before it fetches
-  // again.
-  buster: "v5",
+  // Change this whenever any saved response changes shape (v7: the Today plan's speaking item
+  // gained a word pool; v6: sentence lessons gained levels and sections). Data saved under another
+  // buster is thrown away on start, so an old copy can never be drawn by a screen that expects new
+  // fields, which would crash before it fetches again.
+  buster: "v7",
   dehydrateOptions: { shouldDehydrateQuery: shouldKeep, shouldDehydrateMutation: () => false },
 };
 
@@ -82,6 +84,8 @@ function useClearDataOnSignOut() {
         void clearOutbox();
         void clearChanges();
         void clearTicks();
+        void clearTodayWords();
+        void clearPickers();
         void clearReminder();
         void clearTaskReminders();
       }

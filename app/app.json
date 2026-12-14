@@ -26,7 +26,8 @@
       [
         "expo-audio",
         {
-          "recordAudioAndroid": false,
+          "microphonePermission": "Lumen uses the microphone only when you tap Record yourself in Speaking practice. The recording stays on your phone.",
+          "recordAudioAndroid": true,
           "enableBackgroundPlayback": false
         }
       ],

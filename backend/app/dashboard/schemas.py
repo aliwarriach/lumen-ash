@@ -23,6 +23,12 @@ class OnTrackOut(BaseModel):
     week: list[date] = Field(description="Days studied this week, Monday to today, in order")
 
 
+class PlanWordOut(BaseModel):
+    id: str = Field(description="The saved word's id: what the phone's counts are kept under")
+    text: str = Field(description="As said aloud, with its article")
+    weak: bool = Field(description="Got it wrong in the last 30 days")
+
+
 class PlanItemOut(BaseModel):
     id: str = Field(description="Stable through the day")
     kind: PlanKind
@@ -37,6 +43,10 @@ class PlanItemOut(BaseModel):
     class_task_id: UUID | None = Field(description="The class-chat task, for 'class_task' items")
     url: str | None
     words: list[str]
+    word_pool: list[PlanWordOut] = Field(
+        description="Speaking: the words to choose today's from (weak ones first). Empty for "
+        "other items; the phone picks and falls back to `words` when it is empty"
+    )
 
 
 class PlanOut(BaseModel):

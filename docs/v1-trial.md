@@ -74,7 +74,7 @@ Do these once, on the phone, with the release APK ([INSTALL.md](INSTALL.md)). Wr
 
 **Leaving**
 - [ ] Sign out, sign in again: your data is all there; the reminder needs setting again.
-- [ ] Settings → Apps → Lumen A1 → Permissions: Notifications and Camera, and nothing for microphone, location, contacts.
+- [ ] Settings → Apps → Lumen A1 → Permissions: Notifications, Camera and Microphone (only for Record yourself in Speaking practice), and nothing for location, contacts.
 
 ## Part 2: the two-week trial
 

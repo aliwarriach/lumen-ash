@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
+import { WHOLE_LESSON } from "@/features/sentences/rounds";
 import { createQueue, type FlushResult } from "@/features/sync/queue";
 
 type Schemas = components["schemas"];
@@ -16,7 +17,8 @@ export type Change =
   | { kind: "word.create"; body: Schemas["WordCreate"] & { id: string } }
   | { kind: "word.update"; id: string; body: Schemas["WordUpdate"] }
   | { kind: "word.delete"; id: string }
-  | { kind: "lesson.result"; lessonId: string; body: { right: number; total: number } }
+  // Rounds queued by older app versions have no scope: the server saves them as the whole lesson.
+  | { kind: "lesson.result"; lessonId: string; body: { right: number; total: number; scope?: string } }
   | { kind: "practice.answer"; body: { exercise_id: string; given: string } }
   | { kind: "goethe.done"; itemId: string; completed: boolean }
   | { kind: "resource.done"; id: string; completed: boolean };
@@ -53,7 +55,7 @@ async function send(c: Queued): Promise<Sent> {
     case "lesson.result":
       return api.POST("/sentences/lessons/{lesson_id}/result", {
         params: { path: { lesson_id: c.lessonId } },
-        body: { ...c.body, request_id: c.qid },
+        body: { ...c.body, scope: c.body.scope ?? WHOLE_LESSON, request_id: c.qid },
       });
     case "practice.answer":
       return api.POST("/grammar/practice/answers", { body: { ...c.body, request_id: c.qid } });

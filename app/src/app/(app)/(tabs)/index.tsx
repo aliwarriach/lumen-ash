@@ -7,6 +7,7 @@ import Animated from "react-native-reanimated";
 import { useUpdateTask } from "@/features/capture/api";
 import { DASHBOARD_KEY, useDashboard, type Dashboard, type PlanItem } from "@/features/dashboard/api";
 import { useTicks } from "@/features/dashboard/ticks";
+import { useTodayWords } from "@/features/dashboard/useTodayWords";
 import { greeting, isDone, nextBadge, nextItem, weekStrip } from "@/features/dashboard/today";
 import { TodayIllustration } from "@/features/dashboard/TodayIllustration";
 import { VERDICT_COLORS, countdown } from "@/features/exams/api";
@@ -27,6 +28,8 @@ export default function Today() {
   const styles = useStyles();
   const queryClient = useQueryClient();
   const board = useDashboard();
+  // The speaking item shows the words the phone picked for today (see features/dashboard/todayWords.ts).
+  const withWords = useTodayWords(board.data);
   const { ticked, toggle } = useTicks(board.data?.date);
   const finishTask = useUpdateTask();
 
@@ -45,7 +48,7 @@ export default function Today() {
     );
   }
 
-  const data = board.data;
+  const data = withWords ?? board.data;
   const onTick = (item: PlanItem) =>
     item.kind === "class_task" && item.class_task_id
       ? // Class tasks are saved on the server, so ticking one saves it there.

@@ -107,12 +107,12 @@ async def build_review(
         stages.get(s, 0) for s in (WordStage.LEARNING, WordStage.FAMILIAR, WordStage.USABLE)
     )
 
-    results = {
-        r.lesson_id: r
-        for r in await session.scalars(
-            select(SentenceResult).where(SentenceResult.user_id == user_id)
-        )
-    }
+    # A lesson keeps a score per scope (the whole lesson, a level, a section): its best one counts.
+    results: dict[str, SentenceResult] = {}
+    for r in await session.scalars(select(SentenceResult).where(SentenceResult.user_id == user_id)):
+        kept = results.get(r.lesson_id)
+        if kept is None or (r.total and r.best_right / r.total > kept.best_right / kept.total):
+            results[r.lesson_id] = r
     completed = [
         r for r in results.values() if r.total and r.best_right / r.total >= COMPLETED_FROM
     ]

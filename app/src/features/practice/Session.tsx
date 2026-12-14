@@ -30,6 +30,8 @@ type Props = {
   askTitle?: string;
   /** Keep the given order instead of shuffling (sentence lessons go from easy to hard). */
   keepOrder?: boolean;
+  /** The items of the next round, for "Again" (default: the same items again). */
+  newRound?: () => PracticeItem[];
   /** Every first answer, e.g. to store it. */
   onAnswered?: (item: PracticeItem, given: string, correct: boolean) => void;
   /** When a round ends. */
@@ -50,6 +52,7 @@ export function PracticeSession({
   label,
   askTitle,
   keepOrder = false,
+  newRound,
   onAnswered,
   onFinished,
   unsaved = 0,
@@ -73,7 +76,8 @@ export function PracticeSession({
   }
 
   function again() {
-    setOrder(keepOrder ? items : shuffle(items));
+    const nextItems = newRound ? newRound() : items;
+    setOrder(keepOrder ? nextItems : shuffle(nextItems));
     setRound((r) => r + 1);
     setIndex(0);
     setRight(0);

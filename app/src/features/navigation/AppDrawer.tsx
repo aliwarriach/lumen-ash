@@ -7,6 +7,7 @@ import {
   CircleUserRound,
   ClipboardList,
   ICON,
+  Mic,
   Moon,
   Repeat2,
   ScanText,
@@ -27,6 +28,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { label: "Review", icon: Repeat2, href: "/review" },
       { label: "Grammar", icon: SpellCheck, href: "/grammar" },
+      { label: "Speaking practice", icon: Mic, href: "/speaking" },
     ],
   },
   {

@@ -4,7 +4,7 @@ The rules this project set itself: **recordings stay private, and no classmate d
 
 ## Short answer
 
-- **Recordings:** the app can't make any. It has no microphone permission *(checked: the built manifest has none, and `expo-audio` is set to playback only)*. It also has no location, contacts or storage permission in the release build. **Since Phase 11 it does have the camera permission**, only to photograph exercises (see below).
+- **Recordings:** the only recording is the learner's own, made when they tap *Record yourself* in Speaking practice. The app asks Android for the microphone permission at that moment, keeps the recording on the phone and never uploads it. It has no location, contacts or storage permission in the release build. **Since Phase 11 it does have the camera permission**, only to photograph exercises (see below).
 - **Classmate data:** the app never stores a class message. Only the tasks you approve are saved, with the text you saw and edited *(checked: a test scans a message, saves its tasks and runs a writing check, then searches every text column of every table for the sender's name, the phone number and the email, and finds none)*. Names inside a message body can't be removed automatically, so check the text before you press **Find tasks**; that text is what goes to the AI.
 - Everything is **yours alone**, except the community chat: every row carries your user id, and a test checks that other users can't read or change it. Chat messages are the one thing every signed-in person can read.
 

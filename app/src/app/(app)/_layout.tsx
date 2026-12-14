@@ -100,7 +100,10 @@ export default function AppLayout() {
       <Stack.Screen name="grammar/index" options={{ title: "Grammar" }} />
       <Stack.Screen name="grammar/[key]" options={{ title: "Grammar" }} />
       <Stack.Screen name="grammar/practice/[key]" options={{ title: "Practice" }} />
-      <Stack.Screen name="sentences/[id]" options={{ title: "Sentences" }} />
+      <Stack.Screen name="sentences/[id]/index" options={{ title: "Sentences" }} />
+      <Stack.Screen name="sentences/[id]/round" options={{ title: "Sentences" }} />
+      <Stack.Screen name="speaking/index" options={{ title: "Speaking practice" }} />
+      <Stack.Screen name="speaking/[topic]" options={{ title: "Speaking practice" }} />
       <Stack.Screen name="mistakes/index" options={{ title: "Mistake log" }} />
       <Stack.Screen name="mistakes/new" options={{ title: "Log a mistake", presentation: "modal" }} />
       <Stack.Screen name="mistakes/[id]/index" options={{ title: "Mistake" }} />

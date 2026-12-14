@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { emptyState, nextRound, recordAnswer, seededRandom } from "../src/features/practice/picker";
 import {
   answerLine,
   filterByArticle,
   kindLabel,
-  pickRound,
+  pickArticleRound,
   quizNouns,
   scoreLine,
 } from "../src/features/vocabulary/articleRules";
@@ -44,15 +45,26 @@ test("only nouns with an article that are not plural-only are asked", () => {
   );
 });
 
-test("a round has no repeats, is capped, and is shuffled by the random source", () => {
-  const pool = Array.from({ length: 25 }, (_, i) => i);
-  const round = pickRound(pool, 10);
+test("a round has no repeats, is capped, balances der, die and das, and leaves the pool alone", () => {
+  const articles: Article[] = ["der", "die", "das"];
+  const pool = Array.from({ length: 30 }, (_, i) => ({ id: `w${i}`, article: articles[i % 3]! }));
+  const round = pickArticleRound(pool, nextRound(emptyState()), seededRandom("a"));
   assert.equal(round.length, 10);
-  assert.equal(new Set(round).size, 10);
-  assert.deepEqual(pickRound([1, 2, 3], 10).sort(), [1, 2, 3]); // a small pool gives a small round
-  // random() === 0 always picks index 0 to swap with: a fixed, repeatable order.
-  assert.deepEqual(pickRound([1, 2, 3, 4], 4, () => 0), [2, 3, 4, 1]);
-  assert.deepEqual(pool.length, 25); // the pool itself is left alone
+  assert.equal(new Set(round.map((w) => w.id)).size, 10);
+  for (const a of articles) assert.ok(round.filter((w) => w.article === a).length >= 3, `${a} is represented`);
+  assert.equal(pickArticleRound(pool.slice(0, 3), emptyState()).length, 3); // a small pool gives a small round
+  assert.equal(pool.length, 30);
+});
+
+test("a noun just asked is held back from the next round, and one answered wrongly comes back sooner", () => {
+  const articles: Article[] = ["der", "die", "das"];
+  const pool = Array.from({ length: 30 }, (_, i) => ({ id: `w${i}`, article: articles[i % 3]! }));
+  let state = nextRound(emptyState());
+  const first = pickArticleRound(pool, state, seededRandom("1"));
+  for (const w of first) state = recordAnswer(state, w.id, w.id !== first[0]!.id);
+  state = nextRound(state);
+  const second = pickArticleRound(pool, state, seededRandom("2"));
+  assert.equal(second.filter((w) => first.some((f) => f.id === w.id)).length, 0, "twenty fresh nouns are left");
 });
 
 test("the answer line shows the article, the word and its plural", () => {

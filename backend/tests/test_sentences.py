@@ -2,6 +2,7 @@
 
 import uuid
 from collections import Counter
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +15,7 @@ from app.sentences.content import (
     BlankRule,
     SentenceExercise,
     SentenceKind,
+    SentenceLevel,
     blank_problem,
     is_correct,
     same_tiles,
@@ -25,13 +27,30 @@ ALL = [ex for lesson in LESSONS for ex in lesson.exercises]
 
 
 def test_one_lesson_per_chapter_with_every_kind() -> None:
-    assert [lesson.book_chapter for lesson in LESSONS] == [1, 2, 3, 4, 5, 6]
+    assert [lesson.book_chapter for lesson in LESSONS] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     assert len({ex.id for ex in ALL}) == len(ALL), "exercise ids must be unique"
     assert len({lesson.id for lesson in LESSONS}) == len(LESSONS)
     for lesson in LESSONS:
         assert len(lesson.exercises) >= 8, lesson.id
         assert {ex.kind for ex in lesson.exercises} == set(SentenceKind), lesson.id
         assert lesson.exercises[-1].kind is SentenceKind.FRAME, "guided writing comes last"
+
+
+def test_every_kapitel_exercise_has_one_section_of_its_lesson_and_one_level() -> None:
+    for lesson in LESSONS:
+        keys = [s.key for s in lesson.sections]
+        assert len(lesson.sections) >= 3 and len(set(keys)) == len(keys), lesson.id
+        assert len({s.title for s in lesson.sections}) == len(keys), lesson.id
+        assert len(lesson.exercises) <= 40, "at most 40 exercises per Kapitel"
+        assert {ex.level for ex in lesson.exercises} == set(SentenceLevel), lesson.id
+        for ex in lesson.exercises:
+            assert ex.section in keys, ex.id
+            assert lesson.section(ex.section or "") is not None
+            # Guided writing is always hard; typing a word is never easy.
+            if ex.kind is SentenceKind.FRAME:
+                assert ex.level is SentenceLevel.HARD, ex.id
+            if ex.kind is SentenceKind.FILL:
+                assert ex.level is not SentenceLevel.EASY, ex.id
 
 
 @pytest.mark.parametrize("ex", ALL, ids=lambda ex: ex.id)
@@ -109,12 +128,31 @@ def test_lessons_are_listed_in_course_order_with_no_scores_yet(
 ) -> None:
     lessons = client.get("/sentences/lessons").json()
 
-    assert [x["book_chapter"] for x in lessons] == [1, 2, 3, 4, 5, 6, None]
+    assert [x["book_chapter"] for x in lessons] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, None]
     assert lessons[0]["title"] == "Guten Tag!" and lessons[0]["best_right"] is None
     assert lessons[-1]["id"] == "my-words" and lessons[-1]["exercise_count"] == 0
 
+    k4 = lessons[3]
+    assert [s["title"] for s in k4["sections"]] == [
+        "Guten Appetit!", "Kommt ihr?", "Einkaufen im Supermarkt", "Die Grillparty",
+        "Frühstück, Mittagessen, Abendessen", "Wörter lernen", "Berufe rund ums Essen",
+    ]  # fmt: skip
+    assert [x["key"] for x in k4["levels"]] == ["easy", "medium", "hard"]
+    assert k4["levels"][0]["scope"] == "level:easy" and k4["levels"][0]["title"] == "Easy"
+    assert k4["sections"][3]["scope"] == "section:grillparty"
+    for x in lessons[:-1]:  # every exercise is counted once by level and once by section
+        assert sum(s["exercise_count"] for s in x["levels"]) == x["exercise_count"]
+        assert sum(s["exercise_count"] for s in x["sections"]) == x["exercise_count"]
+        assert all(
+            s["best_right"] is None and s["rounds"] == 0 for s in x["levels"] + x["sections"]
+        )
+    assert lessons[-1]["levels"] == lessons[-1]["sections"] == []
+
     lesson = client.get("/sentences/lessons/k1-hallo").json()
     assert lesson["exercises"][0]["kind"] == "order"
+    assert lesson["sections"][1] == {"key": "hallo", "title": "Hallo! Tschüs!"}
+    first = lesson["exercises"][0]
+    assert (first["id"], first["section"], first["level"]) == ("k1-1", "hallo", "easy")
     frame = lesson["exercises"][-1]
     assert frame["kind"] == "frame" and len(frame["blanks"]) == 3
     assert frame["blanks"][0]["rule"] == "capital"
@@ -156,8 +194,11 @@ def test_my_words_uses_the_dictionary_examples_of_saved_words(
 
     summary = client.get("/sentences/lessons").json()[-1]
     assert summary["exercise_count"] == 1  # only the word with a dictionary example
-    exercise = client.get("/sentences/lessons/my-words").json()["exercises"][0]
+    mine = client.get("/sentences/lessons/my-words").json()
+    assert mine["sections"] == []
+    exercise = mine["exercises"][0]
     assert exercise["prompt"] == "The table is set."
+    assert exercise["section"] is None and exercise["level"] is None
     assert exercise["tiles"] == ["Der", "Tisch", "ist", "gedeckt"]
 
     as_user(uuid.uuid4())  # someone else sees none of it
@@ -214,3 +255,44 @@ def test_a_resent_round_counts_once(client: TestClient, as_user: SwitchUser) -> 
     as_user(uuid.uuid4())
     theirs = client.post("/sentences/lessons/k1-hallo/result", json=body)
     assert theirs.json()["rounds"] == 1
+
+
+def test_scores_are_kept_per_level_and_per_section(client: TestClient, as_user: SwitchUser) -> None:
+    def save(right: int, total: int, scope: str | None, lesson: str = "k4-essen") -> dict[str, Any]:
+        body: dict[str, object] = {"right": right, "total": total}
+        if scope is not None:
+            body["scope"] = scope
+        return client.post(f"/sentences/lessons/{lesson}/result", json=body).json()
+
+    save(5, 10, "level:easy")
+    after = save(8, 10, "level:easy")
+    save(3, 10, "level:hard")
+    save(2, 3, "section:grillparty")
+    save(9, 10, None)  # an older app version: the whole lesson
+
+    k4 = client.get("/sentences/lessons").json()[3]
+    easy, medium, hard = k4["levels"]
+    assert (easy["best_right"], easy["last_right"], easy["total"], easy["rounds"]) == (8, 8, 10, 2)
+    assert medium["best_right"] is None and medium["rounds"] == 0
+    assert (hard["best_right"], hard["rounds"]) == (3, 1)
+    grill = next(s for s in k4["sections"] if s["key"] == "grillparty")
+    assert (grill["best_right"], grill["total"]) == (2, 3)
+    assert all(s["rounds"] == 0 for s in k4["sections"] if s["key"] != "grillparty")
+    assert (k4["best_right"], k4["rounds"]) == (9, 1)  # whole-lesson rounds stay apart
+    assert after["levels"][0]["best_right"] == 8  # the reply is the updated lesson summary
+
+    # A round only counts for its own Kapitel.
+    assert client.get("/sentences/lessons").json()[0]["levels"][0]["rounds"] == 0
+
+
+def test_a_round_needs_a_scope_of_its_own_lesson(client: TestClient, as_user: SwitchUser) -> None:
+    def status_of(lesson: str, scope: str) -> int:
+        body = {"right": 1, "total": 2, "scope": scope}
+        return client.post(f"/sentences/lessons/{lesson}/result", json=body).status_code
+
+    assert status_of("k4-essen", "section:grillparty") == 200
+    assert status_of("k4-essen", "section:hallo") == 422  # a Kapitel 1 section
+    assert status_of("k4-essen", "level:expert") == 422
+    assert status_of("k4-essen", "grillparty") == 422
+    assert status_of("my-words", "level:easy") == 422  # my words have no levels
+    assert status_of("my-words", "lesson") == 200

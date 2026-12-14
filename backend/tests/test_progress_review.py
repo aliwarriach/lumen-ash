@@ -138,3 +138,25 @@ def test_a_lesson_round_shows_as_progress_and_the_next_lesson_moves_on(
     assert under_way["detail"].startswith("Best so far: 4 of 10")
     lesson = next(s for s in body["to_do"] if s["title"] == "Next sentence lesson")
     assert lesson["link"] == "/sentences/k3-stadt"
+
+
+def test_a_lesson_counts_its_best_scope(client: TestClient, as_user: SwitchUser) -> None:
+    """A lesson keeps a score per level and section: the best one decides its progress."""
+    url = "/sentences/lessons/k1-hallo/result"
+    client.post(url, json={"right": 9, "total": 13, "scope": "level:easy"})
+    client.post(url, json={"right": 3, "total": 3, "scope": "section:laender"})
+    client.post(
+        "/sentences/lessons/k2-leute/result", json={"right": 2, "total": 10, "scope": "level:hard"}
+    )
+    client.post(
+        "/sentences/lessons/k2-leute/result", json={"right": 5, "total": 10, "scope": "level:easy"}
+    )
+
+    body = review(client)
+    assert "1 sentence lesson completed." in body["achievements"]
+    under_way = next(
+        s for s in body["in_progress"] if s["title"] == "Sentences: Freunde, Kollegen und ich"
+    )
+    assert under_way["detail"].startswith("Best so far: 5 of 10")
+    lesson = next(s for s in body["to_do"] if s["title"] == "Next sentence lesson")
+    assert lesson["link"] == "/sentences/k3-stadt"

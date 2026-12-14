@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { withRoundResult } from "@/features/sentences/rounds";
 import { queueChange } from "@/features/sync/run";
 
 type Schemas = components["schemas"];
@@ -38,14 +39,11 @@ export function useLesson(id: string) {
 export function useSaveLessonResult(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { right: number; total: number }): Promise<void> => {
+    /** `scope`: the level or section the round was drawn from ("level:easy", "section:…"). */
+    mutationFn: async (body: { right: number; total: number; scope: string }): Promise<void> => {
       // The same rule as the server's: the best round and the latest, one more round.
       queryClient.setQueryData<LessonSummary[]>(keys.lessons, (lessons) =>
-        lessons?.map((l) =>
-          l.id === id
-            ? { ...l, best_right: Math.max(l.best_right ?? 0, body.right), last_right: body.right, rounds: l.rounds + 1 }
-            : l,
-        ),
+        lessons?.map((l) => (l.id === id ? withRoundResult(l, body.scope, body.right, body.total) : l)),
       );
       await queueChange(queryClient, { kind: "lesson.result", lessonId: id, body });
     },

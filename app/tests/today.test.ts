@@ -23,6 +23,7 @@ function item(id: string, done: boolean | null): PlanItem {
     class_task_id: null,
     url: null,
     words: [],
+    word_pool: [],
   };
 }
 

@@ -3,7 +3,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { filled, isCorrect, nearMiss, scrambleTiles, shuffle, type Exercise } from "../src/features/grammar/practice";
+import {
+  GRAMMAR_ROUND_SIZE,
+  filled,
+  isCorrect,
+  nearMiss,
+  pickGrammarRound,
+  scrambleTiles,
+  shuffle,
+  type Exercise,
+} from "../src/features/grammar/practice";
+import { emptyState, nextRound, recordAnswer, seededRandom } from "../src/features/practice/picker";
 
 function ex(over: Partial<Exercise>): Exercise {
   return {
@@ -87,4 +97,48 @@ test("shuffle keeps every item and does not change the original", () => {
 test("the answer is shown inside the sentence", () => {
   assert.equal(filled("Ich ___ aus Pakistan. (kommen)", "komme"), "Ich komme aus Pakistan. (kommen)");
   assert.equal(filled("Which sentence is right?", "Ich habe einen Hund."), "Ich habe einen Hund.");
+});
+
+const KINDS: Exercise["kind"][] = ["choice", "fill", "order", "bank", "frame"];
+const pool = (n: number) => Array.from({ length: n }, (_, i) => ex({ id: `g-${i}`, kind: KINDS[i % KINDS.length]! }));
+
+test("a rule with up to ten exercises gives every one of them, in a new order each round", () => {
+  const exercises = pool(9);
+  let state = emptyState();
+  const orders: string[] = [];
+  for (let r = 0; r < 4; r++) {
+    state = nextRound(state);
+    const round = pickGrammarRound(exercises, state, seededRandom(`r${r}`));
+    assert.deepEqual(round.map((e) => e.id).sort(), exercises.map((e) => e.id).sort());
+    orders.push(round.map((e) => e.id).join());
+    for (const e of round) state = recordAnswer(state, e.id, true);
+  }
+  assert.ok(new Set(orders).size > 1, "the order changes between rounds");
+});
+
+test("a bigger pool gives a round of ten that holds back what was just done", () => {
+  const exercises = pool(25);
+  let state = nextRound(emptyState());
+  const first = pickGrammarRound(exercises, state, seededRandom("a"));
+  assert.equal(first.length, GRAMMAR_ROUND_SIZE);
+  for (const e of first) state = recordAnswer(state, e.id, true);
+  state = nextRound(state);
+  const second = pickGrammarRound(exercises, state, seededRandom("b"));
+  const again = second.filter((e) => first.some((f) => f.id === e.id));
+  assert.equal(again.length, 0, "fifteen fresh exercises are left, so none repeats");
+});
+
+test("an exercise answered wrongly comes back sooner than one answered right", () => {
+  const exercises = pool(25);
+  const hits = { wrong: 0, right: 0 };
+  for (let seed = 0; seed < 60; seed++) {
+    let state = nextRound(emptyState());
+    state = recordAnswer(state, "g-0", false);
+    state = recordAnswer(state, "g-1", true);
+    for (let r = 0; r < 4; r++) state = nextRound(state);
+    const round = pickGrammarRound(exercises, state, seededRandom(`s${seed}`));
+    if (round.some((e) => e.id === "g-0")) hits.wrong++;
+    if (round.some((e) => e.id === "g-1")) hits.right++;
+  }
+  assert.ok(hits.wrong >= hits.right, `wrong ${hits.wrong} vs right ${hits.right}`);
 });
