@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 
 from app.core.auth import CurrentUserDep
 from app.core.database import SessionDep
+from app.core.requests import first_time
 from app.course.models import Chapter
 from app.grammar.catalog import PATTERNS, Pattern, PatternKey
 from app.grammar.exercises import BOOK_CHAPTER, BY_ID, EXERCISES, Exercise, is_correct
@@ -164,13 +165,14 @@ async def answer_practice(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown exercise")
     key, exercise = found
     correct = is_correct(exercise, body.given)
-    add_evidence(
-        session,
-        user.id,
-        {key: correct},
-        review_service.utcnow(),
-        exercise_id=exercise.id,
-        given=body.given.strip()[:300],
-    )
+    if await first_time(session, user.id, body.request_id):  # a resent answer counts once
+        add_evidence(
+            session,
+            user.id,
+            {key: correct},
+            review_service.utcnow(),
+            exercise_id=exercise.id,
+            given=body.given.strip()[:300],
+        )
     await session.commit()
     return PracticeAnswerOut(correct=correct, expected=exercise.answers[0], pattern_key=key)

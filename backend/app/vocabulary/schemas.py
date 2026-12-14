@@ -7,6 +7,7 @@ from pydantic import (
     AnyUrl,
     BaseModel,
     ConfigDict,
+    Field,
     StringConstraints,
     UrlConstraints,
     model_validator,
@@ -81,7 +82,10 @@ def check_kind_fields(word: "WordFields") -> None:
 
 
 class WordCreate(WordFields):
-    pass
+    id: UUID | None = Field(
+        default=None,
+        description="Made by the app for a word saved offline; resending the same id is safe",
+    )
 
 
 class WordUpdate(BaseModel):

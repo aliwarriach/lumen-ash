@@ -1027,6 +1027,7 @@
           "vocabulary"
         ],
         "summary": "Delete Word",
+        "description": "Safe to repeat: a word that is already gone is a success (a resent offline delete).",
         "operationId": "delete_word_words__word_id__delete",
         "security": [
           {
@@ -6481,6 +6482,19 @@
             "maximum": 100.0,
             "minimum": 1.0,
             "title": "Total"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Made by the app; a resent round with the same id counts once"
           }
         },
         "type": "object",
@@ -7964,6 +7978,19 @@
             "type": "string",
             "maxLength": 300,
             "title": "Given"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Made by the app; a resent answer with the same id counts once"
           }
         },
         "type": "object",
@@ -10698,6 +10725,19 @@
               }
             ],
             "title": "Audio Url"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Made by the app for a word saved offline; resending the same id is safe"
           }
         },
         "type": "object",

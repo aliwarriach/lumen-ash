@@ -19,8 +19,24 @@ export function localRecording(url: string): string | null {
   }
 }
 
-/** Downloads one recording. It gets its real name only once it is whole. */
-export async function saveRecording(url: string): Promise<void> {
+const downloads = new Map<string, Promise<void>>();
+
+/**
+ * Saves one recording, unless it is already on the phone. A button and the A1 download asking for
+ * the same one share a download: two at once would write the same part file.
+ */
+export function saveRecording(url: string): Promise<void> {
+  if (localRecording(url) !== null) return Promise.resolve();
+  let job = downloads.get(url);
+  if (!job) {
+    job = download(url).finally(() => downloads.delete(url));
+    downloads.set(url, job);
+  }
+  return job;
+}
+
+/** The file gets its real name only once it is whole. */
+async function download(url: string): Promise<void> {
   folder().create({ idempotent: true, intermediates: true });
   const name = recordingName(url);
   const part = new File(folder(), `${name}.part`);

@@ -4,6 +4,7 @@ from app.ai import models as ai_models
 from app.capture import models as capture_models
 from app.coach import models as coach_models
 from app.community import models as community_models
+from app.core import requests as request_models
 from app.core.database import Base
 from app.course import models as course_models
 from app.dictionary import models as dictionary_models
@@ -27,6 +28,7 @@ __all__ = [
     "goethe_models",
     "grammar_models",
     "mistake_models",
+    "request_models",
     "review_models",
     "sentence_models",
     "vocabulary_models",

@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { queueChange } from "@/features/sync/run";
 import type { ColorToken } from "@/ui/theme";
 
 type Schemas = components["schemas"];
@@ -123,10 +124,12 @@ export function usePracticeSet(key: PatternKey) {
 
 /** Stores one answer. The tracker is refreshed when the session ends, not after every answer. */
 export function useAnswerPractice() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { exercise_id: string; given: string }) =>
-      unwrap(await api.POST("/grammar/practice/answers", { body })),
-    retry: 2,
+    // Saved on the phone and uploaded in the background; the app has already checked the answer.
+    mutationFn: async (body: { exercise_id: string; given: string }): Promise<void> => {
+      await queueChange(queryClient, { kind: "practice.answer", body });
+    },
   });
 }
 

@@ -4,11 +4,14 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
+import { randomUUID } from "expo-crypto";
 
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { queueChange } from "@/features/sync/run";
 
 type Schemas = components["schemas"];
 export type Word = Schemas["WordOut"];
@@ -99,36 +102,95 @@ export function useLookup(q: string) {
   });
 }
 
-// Word changes also change chapter word counts on the course map.
-function useWordMutation<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>) {
+// Saving, editing and deleting a word work with no connection: the change is saved on the phone,
+// the saved lists are updated at once, and the change is uploaded in the background (see
+// features/sync). When it reaches the server, the lists and the course map's word counts refresh.
+
+/** The saved lists on screen: every filter the learner has used (a chapter, a search) is its own. */
+function patchLists(queryClient: QueryClient, change: (list: Word[], filters: WordFilters) => Word[]) {
+  for (const [key, list] of queryClient.getQueriesData<Word[]>({ queryKey: ["words", "list"] })) {
+    if (list) queryClient.setQueryData(key, change(list, key[2] as WordFilters));
+  }
+}
+
+/** Whether a word belongs in a list: the same two filters the server applies. */
+function listHolds(word: Word, { chapterId, q }: WordFilters): boolean {
+  if (chapterId && word.chapter_id !== chapterId) return false;
+  const text = q?.trim().toLowerCase();
+  return !text || word.german.toLowerCase().includes(text) || word.meaning_en.toLowerCase().includes(text);
+}
+
+/** The word as the server will return it, for showing before it has been uploaded. */
+function savedWord(id: string, body: WordInput): Word {
+  return {
+    id,
+    chapter_id: body.chapter_id ?? null,
+    dictionary_key: body.dictionary_key ?? null,
+    kind: body.kind,
+    german: body.german,
+    article: body.article ?? null,
+    plural: body.plural ?? null,
+    plural_only: body.plural_only ?? false,
+    meaning_en: body.meaning_en,
+    meaning_ur: body.meaning_ur ?? null,
+    example_sentence: body.example_sentence ?? null,
+    personal_sentence: body.personal_sentence ?? null,
+    sentence_pattern: body.sentence_pattern ?? null,
+    verb_forms: body.verb_forms ?? null,
+    source: body.source ?? null,
+    ipa: body.ipa ?? null,
+    audio_url: body.audio_url ?? null,
+    stage: "new",
+    created_at: new Date().toISOString(),
+  };
+}
+
+export function useCreateWord() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: fn,
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: keys.words }),
-        queryClient.invalidateQueries({ queryKey: ["chapters"] }),
-        queryClient.invalidateQueries({ queryKey: ["dictionary"] }),
-        queryClient.invalidateQueries({ queryKey: ["dictionary-words"] }), // the "Saved" marks
-      ]);
+    mutationFn: async (body: WordInput): Promise<Word> => {
+      const id = randomUUID();
+      const word = savedWord(id, body);
+      queryClient.setQueryData(keys.word(id), word);
+      // Newest first, like the server's list.
+      patchLists(queryClient, (list, filters) => (listHolds(word, filters) ? [word, ...list] : list));
+      await queueChange(queryClient, { kind: "word.create", body: { ...body, id } });
+      return word;
     },
   });
 }
 
-export function useCreateWord() {
-  return useWordMutation(async (body: WordInput) => unwrap(await api.POST("/words", { body })));
-}
-
 export function useUpdateWord(id: string) {
-  return useWordMutation(async (body: Schemas["WordUpdate"]) =>
-    unwrap(await api.PATCH("/words/{word_id}", { params: { path: { word_id: id } }, body })),
-  );
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: Schemas["WordUpdate"]): Promise<void> => {
+      const changed = (word: Word): Word => ({ ...word, ...definedOnly(body) }) as Word;
+      queryClient.setQueryData<Word>(keys.word(id), (old) => (old ? changed(old) : old));
+      patchLists(queryClient, (list, filters) =>
+        list.flatMap((w) => {
+          if (w.id !== id) return [w];
+          const next = changed(w);
+          return listHolds(next, filters) ? [next] : [];
+        }),
+      );
+      await queueChange(queryClient, { kind: "word.update", id, body });
+    },
+  });
 }
 
 export function useDeleteWord(id: string) {
-  return useWordMutation(async () =>
-    unwrap(await api.DELETE("/words/{word_id}", { params: { path: { word_id: id } } })),
-  );
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<void> => {
+      patchLists(queryClient, (list) => list.filter((w) => w.id !== id));
+      await queueChange(queryClient, { kind: "word.delete", id });
+    },
+  });
+}
+
+/** The fields a change actually sets (a field left out is not touched; null clears it). */
+function definedOnly<T extends object>(body: T): Partial<T> {
+  return Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) as Partial<T>;
 }
 
 /** Pre-fills a new word from a dictionary entry: first meaning and example included. */

@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { queueChange } from "@/features/sync/run";
 
 type Schemas = components["schemas"];
 export type ChapterSummary = Schemas["ChapterSummaryOut"];
@@ -109,13 +110,24 @@ export function useCreateResource(chapterId: string) {
   );
 }
 
+/** Ticks an exercise or page off (or back on). Works offline: saved on the phone, uploaded later. */
 export function useUpdateResource() {
-  return useCourseMutation(
-    async ({ id, ...body }: Schemas["ResourceUpdate"] & { id: string }) =>
-      unwrap(
-        await api.PATCH("/resources/{resource_id}", { params: { path: { resource_id: id } }, body }),
-      ),
-  );
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, completed }: { id: string; completed: boolean }): Promise<void> => {
+      const doneAt = completed ? new Date().toISOString() : null;
+      // Every open chapter that holds the resource; the map's totals refresh once it is uploaded.
+      for (const [key, chapter] of queryClient.getQueriesData<Chapter>({ queryKey: keys.chapters })) {
+        if (chapter && !Array.isArray(chapter) && chapter.resources?.some((r) => r.id === id)) {
+          queryClient.setQueryData<Chapter>(key, {
+            ...chapter,
+            resources: chapter.resources.map((r) => (r.id === id ? { ...r, completed_at: doneAt } : r)),
+          });
+        }
+      }
+      await queueChange(queryClient, { kind: "resource.done", id, completed });
+    },
+  });
 }
 
 export function useDeleteResource() {

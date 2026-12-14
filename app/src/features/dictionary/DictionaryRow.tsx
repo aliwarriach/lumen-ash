@@ -5,6 +5,7 @@ import type { DictionaryListItem } from "@/features/dictionary/api";
 import { splitMatch } from "@/features/dictionary/rows";
 import { kindLabel } from "@/features/vocabulary/articleRules";
 import { headword } from "@/features/vocabulary/api";
+import { useNounColor } from "@/features/vocabulary/Noun";
 import { Text } from "@/ui/Text";
 import { ICON, Volume2 } from "@/ui/icons";
 import { makeStyles, radius, space, useTheme } from "@/ui/theme";
@@ -24,6 +25,7 @@ type Props = {
 export function DictionaryRow({ item, first, last, showRecording, highlight = "" }: Props) {
   const styles = useStyles();
   const colors = useTheme();
+  const nounColor = useNounColor(item.article);
   const saved = item.saved_word_id !== null;
   const recording = showRecording && item.audio_url !== null;
   const plural = item.plural_only ? "plural only" : item.plural ? `die ${item.plural}` : null;
@@ -48,13 +50,13 @@ export function DictionaryRow({ item, first, last, showRecording, highlight = ""
         style={[styles.row, !first && styles.divider]}
       >
         {item.article ? (
-          <Text style={[styles.article, { color: colors[item.article].text }]}>{item.article}</Text>
+          <Text style={[styles.article, { color: nounColor }]}>{item.article}</Text>
         ) : (
           <Text style={styles.kind}>{kindLabel(item.kind)}</Text>
         )}
         <View style={styles.text}>
           <View style={styles.titleRow}>
-            <Text style={styles.german}>{item.lemma}</Text>
+            <Text style={[styles.german, nounColor ? { color: nounColor } : null]}>{item.lemma}</Text>
             {saved && <Text style={styles.saved}>Saved</Text>}
           </View>
           <Text style={styles.meaning} numberOfLines={1}>

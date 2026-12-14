@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.core.auth import CurrentUserDep
 from app.core.database import SessionDep
+from app.core.requests import first_time
 from app.dictionary.models import DictionaryEntry
 from app.sentences.content import BY_ID, LESSONS, Lesson, SentenceExercise, SentenceKind
 from app.sentences.models import SentenceResult
@@ -174,25 +175,28 @@ async def save_result(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown lesson")
     if body.right > body.total:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "More right than asked")
-    stmt = insert(SentenceResult).values(
-        user_id=user.id,
-        lesson_id=lesson_id,
-        best_right=body.right,
-        last_right=body.right,
-        total=body.total,
-        rounds=1,
-    )
-    await session.execute(
-        stmt.on_conflict_do_update(
-            constraint="uq_sentence_results_lesson",
-            set_={
-                "best_right": func.greatest(SentenceResult.best_right, stmt.excluded.best_right),
-                "last_right": stmt.excluded.last_right,
-                "total": stmt.excluded.total,
-                "rounds": SentenceResult.rounds + 1,
-            },
+    if await first_time(session, user.id, body.request_id):  # a resent round counts once
+        stmt = insert(SentenceResult).values(
+            user_id=user.id,
+            lesson_id=lesson_id,
+            best_right=body.right,
+            last_right=body.right,
+            total=body.total,
+            rounds=1,
         )
-    )
+        await session.execute(
+            stmt.on_conflict_do_update(
+                constraint="uq_sentence_results_lesson",
+                set_={
+                    "best_right": func.greatest(
+                        SentenceResult.best_right, stmt.excluded.best_right
+                    ),
+                    "last_right": stmt.excluded.last_right,
+                    "total": stmt.excluded.total,
+                    "rounds": SentenceResult.rounds + 1,
+                },
+            )
+        )
     await session.commit()
     result = (await _results(session, user.id))[lesson_id]
     lesson = BY_ID.get(lesson_id)

@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { queueChange } from "@/features/sync/run";
 
 type Schemas = components["schemas"];
 export type LessonSummary = Schemas["LessonSummaryOut"];
@@ -33,17 +34,20 @@ export function useLesson(id: string) {
   });
 }
 
+/** Saved on the phone and uploaded in the background, so a round finished offline still counts. */
 export function useSaveLessonResult(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { right: number; total: number }) =>
-      unwrap(
-        await api.POST("/sentences/lessons/{lesson_id}/result", {
-          params: { path: { lesson_id: id } },
-          body,
-        }),
-      ),
-    retry: 2,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.lessons }),
+    mutationFn: async (body: { right: number; total: number }): Promise<void> => {
+      // The same rule as the server's: the best round and the latest, one more round.
+      queryClient.setQueryData<LessonSummary[]>(keys.lessons, (lessons) =>
+        lessons?.map((l) =>
+          l.id === id
+            ? { ...l, best_right: Math.max(l.best_right ?? 0, body.right), last_right: body.right, rounds: l.rounds + 1 }
+            : l,
+        ),
+      );
+      await queueChange(queryClient, { kind: "lesson.result", lessonId: id, body });
+    },
   });
 }

@@ -155,3 +155,15 @@ def test_practice_answers_belong_to_the_learner_who_gave_them(
     as_user(uuid.uuid4())
     p = client.get("/grammar/patterns/negation").json()
     assert p["stats"]["attempts"] == 0 and p["evidence"] == []
+
+
+def test_a_resent_practice_answer_counts_once(client: TestClient, as_user: SwitchUser) -> None:
+    answer_id = str(uuid.uuid4())
+    body = {"exercise_id": "ak-1", "given": "den", "request_id": answer_id}
+    first = client.post("/grammar/practice/answers", json=body)
+    again = client.post("/grammar/practice/answers", json=body)
+    assert first.status_code == again.status_code == 200
+    assert again.json() == first.json()  # the reply is the same, so the phone is satisfied
+
+    stats = client.get("/grammar/patterns/accusative").json()["stats"]
+    assert stats["attempts"] == 1

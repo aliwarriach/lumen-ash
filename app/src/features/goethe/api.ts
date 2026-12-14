@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api } from "@/api/client";
 import { unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { queueChange } from "@/features/sync/run";
 
 export type GoetheModule = components["schemas"]["GoetheModuleOut"];
 export type GoetheItem = components["schemas"]["GoetheItemOut"];
@@ -21,13 +22,14 @@ export function useGoethe() {
 export function useSetGoetheDone() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, completed }: { id: string; completed: boolean }) =>
-      unwrap(
-        await api.PUT("/goethe/{item_id}", {
-          params: { path: { item_id: id } },
-          body: { completed },
-        }),
-      ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+    mutationFn: async ({ id, completed }: { id: string; completed: boolean }): Promise<void> => {
+      queryClient.setQueryData<GoetheModule[]>(KEY, (modules) =>
+        modules?.map((m) => ({
+          ...m,
+          items: m.items.map((item) => (item.id === id ? { ...item, done: completed } : item)),
+        })),
+      );
+      await queueChange(queryClient, { kind: "goethe.done", itemId: id, completed });
+    },
   });
 }

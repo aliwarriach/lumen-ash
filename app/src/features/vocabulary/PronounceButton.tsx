@@ -1,9 +1,9 @@
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import * as Speech from "expo-speech";
 import { Pressable } from "react-native";
 
-import { localRecording } from "@/features/dictionary/recordings";
+import { localRecording, saveRecording } from "@/features/dictionary/recordings";
 import { ICON, Volume2 } from "@/ui/icons";
 import { Text } from "@/ui/Text";
 import { makeStyles, radius, space, TOUCH, useTheme } from "@/ui/theme";
@@ -41,24 +41,38 @@ async function speakGerman(text: string) {
  * Plays the real recording when it has loaded, otherwise the phone's German voice, so a tap always
  * makes a sound. The label says which one you will hear.
  */
-export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props) {
+export function PronounceButton(props: Props) {
+  // Another word starts afresh, so the last word's recording can't be played for it.
+  return <WordButton key={props.audioUrl ?? ""} {...props} />;
+}
+
+function WordButton({ text, audioUrl, recordingOnly = false }: Props) {
   const colors = useTheme();
   const styles = useStyles();
-  // The copy saved on the phone (the A1 words) plays without a connection.
-  const saved = useMemo(() => (audioUrl ? localRecording(audioUrl) : null), [audioUrl]);
-  // downloadFirst: fetch the whole (tiny) recording before playing, instead of streaming it.
-  const player = useAudioPlayer(saved ?? audioUrl ?? null, { downloadFirst: saved === null });
+  // The player only gets files on the phone. Wikimedia refuses its requests, which don't say what
+  // app they come from, so saveRecording does the downloading.
+  const [file, setFile] = useState(() => (audioUrl ? localRecording(audioUrl) : null));
+  const [failed, setFailed] = useState(false);
+  const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
-  const hasRecording = audioUrl != null && status.isLoaded;
+  const hasRecording = file !== null && status.isLoaded;
   const waiting = recordingOnly && !hasRecording;
-  // A recording that hasn't arrived by now most likely can't: there is no connection.
-  const [slowUrl, setSlowUrl] = useState<string | null>(null);
-  const slow = slowUrl === audioUrl;
+
+  const fetchRecording = useCallback(() => {
+    if (!audioUrl) return;
+    saveRecording(audioUrl).then(
+      () => setFile(localRecording(audioUrl)),
+      (error) => {
+        if (__DEV__) console.log("[audio] download", error);
+        setFailed(true);
+      },
+    );
+  }, [audioUrl]);
+
   useEffect(() => {
-    if (!waiting) return;
-    const timer = setTimeout(() => setSlowUrl(audioUrl ?? null), 8_000);
-    return () => clearTimeout(timer);
-  }, [waiting, audioUrl]);
+    if (file === null) fetchRecording();
+    else player.replace(file);
+  }, [file, fetchRecording, player]);
 
   // Development only: why a recording does or doesn't load.
   useEffect(() => {
@@ -81,9 +95,13 @@ export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props
       // waited for: a seek that never finishes must not stop the sound.
       if (status.currentTime > 0) player.seekTo(0).catch(() => undefined);
       player.play();
-    } else {
-      void speakGerman(text);
+      return;
     }
+    if (failed) {
+      setFailed(false);
+      fetchRecording();
+    }
+    if (!recordingOnly) void speakGerman(text);
   }
 
   return (
@@ -91,13 +109,15 @@ export function PronounceButton({ text, audioUrl, recordingOnly = false }: Props
       accessibilityRole="button"
       accessibilityLabel={`Pronounce ${text}`}
       onPress={speak}
-      disabled={waiting}
-      accessibilityState={{ disabled: waiting }}
+      disabled={waiting && !failed}
+      accessibilityState={{ disabled: waiting && !failed }}
       android_ripple={{ color: colors.divider }}
       style={styles.button}
     >
       <Volume2 size={ICON.inline} color={colors.onPrimaryContainer} />
-      <Text style={styles.label}>{hasRecording ? "Native speaker" : !waiting ? "Phone voice" : slow ? "Recording needs internet" : "Loading recording…"}</Text>
+      <Text style={styles.label}>
+        {hasRecording ? "Native speaker" : !waiting ? "Phone voice" : failed ? "Couldn't load. Tap to retry" : "Loading recording…"}
+      </Text>
     </Pressable>
   );
 }

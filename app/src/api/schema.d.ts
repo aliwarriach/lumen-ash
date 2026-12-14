@@ -288,7 +288,10 @@ export interface paths {
         get: operations["get_word_words__word_id__get"];
         put?: never;
         post?: never;
-        /** Delete Word */
+        /**
+         * Delete Word
+         * @description Safe to repeat: a word that is already gone is a success (a resent offline delete).
+         */
         delete: operations["delete_word_words__word_id__delete"];
         options?: never;
         head?: never;
@@ -2157,6 +2160,11 @@ export interface components {
             right: number;
             /** Total */
             total: number;
+            /**
+             * Request Id
+             * @description Made by the app; a resent round with the same id counts once
+             */
+            request_id?: string | null;
         };
         /** LessonSummaryOut */
         LessonSummaryOut: {
@@ -2638,6 +2646,11 @@ export interface components {
             exercise_id: string;
             /** Given */
             given: string;
+            /**
+             * Request Id
+             * @description Made by the app; a resent answer with the same id counts once
+             */
+            request_id?: string | null;
         };
         /** PracticeAnswerOut */
         PracticeAnswerOut: {
@@ -3614,6 +3627,11 @@ export interface components {
             ipa?: string | null;
             /** Audio Url */
             audio_url?: string | null;
+            /**
+             * Id
+             * @description Made by the app for a word saved offline; resending the same id is safe
+             */
+            id?: string | null;
         };
         /**
          * WordKind

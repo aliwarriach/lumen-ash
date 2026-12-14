@@ -132,7 +132,9 @@ def test_a_lesson_round_shows_as_progress_and_the_next_lesson_moves_on(
 
     body = review(client)
     assert "1 sentence lesson completed." in body["achievements"]
-    under_way = next(s for s in body["in_progress"] if s["title"] == "Sentences: Leute")
+    under_way = next(
+        s for s in body["in_progress"] if s["title"] == "Sentences: Freunde, Kollegen und ich"
+    )
     assert under_way["detail"].startswith("Best so far: 4 of 10")
     lesson = next(s for s in body["to_do"] if s["title"] == "Next sentence lesson")
     assert lesson["link"] == "/sentences/k3-stadt"

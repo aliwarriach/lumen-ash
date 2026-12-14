@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -7,6 +7,7 @@ import { unwrap } from "@/api/errors";
 import { remainingText, useAiQuota } from "@/features/ai/api";
 import { OfflineStatus } from "@/features/dictionary/OfflineStatus";
 import { flushOutbox } from "@/features/review/outbox";
+import { syncNow } from "@/features/sync/run";
 import { formatTime, useReminder } from "@/features/reminders/reminder";
 import { supabase } from "@/lib/supabase";
 import { FormScroll } from "@/ui/FormScroll";
@@ -17,6 +18,7 @@ import { makeStyles, space } from "@/ui/theme";
 const REMINDER_HOURS = [7, 12, 18, 20, 21];
 
 export default function Account() {
+  const queryClient = useQueryClient();
   const styles = useStyles();
   const me = useQuery({
     queryKey: ["me"],
@@ -78,6 +80,7 @@ export default function Account() {
         onPress={async () => {
           setSignOutFailed(false);
           await flushOutbox(); // upload answers saved on the phone before they're cleared
+          await syncNow(queryClient).catch(() => undefined); // and saved words and progress
           const { error } = await supabase.auth.signOut();
           setSignOutFailed(error !== null);
         }}

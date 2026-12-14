@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import ValidationError
 from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 
 from app.core.auth import CurrentUserDep
 from app.core.database import SessionDep
@@ -32,6 +33,12 @@ async def _check_chapter(session: SessionDep, user_id: UUID, chapter_id: UUID | 
     )
     if owned is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown chapter")
+
+
+def _own_or_conflict(word: VocabWord, user_id: UUID) -> VocabWord:
+    if word.user_id != user_id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Word id already used")
+    return word
 
 
 async def _get_word(session: SessionDep, user_id: UUID, word_id: UUID) -> VocabWord:
@@ -68,10 +75,26 @@ async def list_words(
 
 @router.post("/words", status_code=status.HTTP_201_CREATED)
 async def create_word(body: WordCreate, user: CurrentUserDep, session: SessionDep) -> WordOut:
+    fields = body.model_dump()
+    word_id = fields.pop("id")
+    if word_id is not None:
+        # A word saved offline is uploaded with the id the phone made. If an upload was resent
+        # (the answer was lost), the word is already here: return it, never a second copy.
+        existing = await session.get(VocabWord, word_id)
+        if existing is not None:
+            return WordOut.model_validate(_own_or_conflict(existing, user.id))
+        fields["id"] = word_id
     await _check_chapter(session, user.id, body.chapter_id)
-    word = VocabWord(user_id=user.id, **_to_columns(body.model_dump()))
+    word = VocabWord(user_id=user.id, **_to_columns(fields))
     session.add(word)
-    await session.commit()
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        existing = await session.get(VocabWord, word_id) if word_id is not None else None
+        if existing is None:
+            raise
+        return WordOut.model_validate(_own_or_conflict(existing, user.id))
     await session.refresh(word)
     return WordOut.model_validate(word)
 
@@ -114,7 +137,11 @@ async def update_word(
 
 @router.delete("/words/{word_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_word(word_id: UUID, user: CurrentUserDep, session: SessionDep) -> Response:
-    word = await _get_word(session, user.id, word_id)
-    await session.delete(word)
-    await session.commit()
+    """Safe to repeat: a word that is already gone is a success (a resent offline delete)."""
+    word = await session.scalar(
+        select(VocabWord).where(VocabWord.id == word_id, VocabWord.user_id == user.id)
+    )
+    if word is not None:
+        await session.delete(word)
+        await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

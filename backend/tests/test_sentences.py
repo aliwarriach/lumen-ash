@@ -193,3 +193,24 @@ def test_a_result_keeps_the_best_round_and_the_latest(
 
     as_user(uuid.uuid4())
     assert client.get("/sentences/lessons").json()[0]["best_right"] is None
+
+
+def test_a_resent_round_counts_once(client: TestClient, as_user: SwitchUser) -> None:
+    """The app resends a queued round after a lost reply: the same request id counts once."""
+    round_id = str(uuid.uuid4())
+    body = {"right": 7, "total": 10, "request_id": round_id}
+    first = client.post("/sentences/lessons/k1-hallo/result", json=body)
+    again = client.post("/sentences/lessons/k1-hallo/result", json=body)
+    assert first.status_code == again.status_code == 200
+    assert again.json()["rounds"] == 1
+
+    other = client.post(
+        "/sentences/lessons/k1-hallo/result",
+        json={"right": 4, "total": 10, "request_id": str(uuid.uuid4())},
+    )
+    assert other.json()["rounds"] == 2  # a different round still counts
+
+    # Two learners may meet the same id: it is only a repeat for the learner who used it.
+    as_user(uuid.uuid4())
+    theirs = client.post("/sentences/lessons/k1-hallo/result", json=body)
+    assert theirs.json()["rounds"] == 1

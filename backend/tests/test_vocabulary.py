@@ -227,14 +227,60 @@ def test_search_words(client: TestClient, as_user: SwitchUser) -> None:
 
 
 def test_users_cannot_touch_each_others_words(client: TestClient, as_user: SwitchUser) -> None:
+    owner = uuid.uuid4()
+    as_user(owner)
     word = add_word(client)
     as_user(uuid.uuid4())
     assert client.get("/words").json() == []
     assert client.get(f"/words/{word['id']}").status_code == 404
     assert client.patch(f"/words/{word['id']}", json={"german": "x"}).status_code == 404
-    assert client.delete(f"/words/{word['id']}").status_code == 404
+    # Deleting is safe to repeat, so another user's word looks like one that is already gone:
+    # 204, and the word is untouched.
+    assert client.delete(f"/words/{word['id']}").status_code == 204
+    as_user(owner)
+    assert client.get(f"/words/{word['id']}").status_code == 200
 
 
 def test_word_endpoints_require_login(client: TestClient) -> None:
     assert client.get("/words").status_code == 401
     assert client.get("/dictionary/lookup", params={"q": "Tisch"}).status_code == 401
+
+
+def test_word_saved_offline_keeps_its_id_and_a_resend_is_safe(
+    client: TestClient, as_user: SwitchUser
+) -> None:
+    word_id = str(uuid.uuid4())
+    first = add_word(client, id=word_id)
+    assert first["id"] == word_id
+    again = add_word(client, id=word_id, meaning_en="changed")  # the upload was sent twice
+    assert again["id"] == word_id
+    assert again["meaning_en"] == "table"  # the first upload stands
+    assert len(client.get("/words").json()) == 1
+
+
+def test_word_id_made_by_another_user_is_refused(client: TestClient, as_user: SwitchUser) -> None:
+    word_id = str(uuid.uuid4())
+    add_word(client, id=word_id)
+    as_user(uuid.uuid4())
+    response = client.post("/words", json={**TISCH, "id": word_id})
+    assert response.status_code == 409
+    assert client.get("/words").json() == []
+
+
+def test_deleting_a_word_twice_is_a_success(client: TestClient, as_user: SwitchUser) -> None:
+    word = add_word(client)
+    assert client.delete(f"/words/{word['id']}").status_code == 204
+    assert client.delete(f"/words/{word['id']}").status_code == 204
+    assert client.delete(f"/words/{uuid.uuid4()}").status_code == 204
+
+
+def test_offline_sequence_save_edit_delete(client: TestClient, as_user: SwitchUser) -> None:
+    """What the phone's queue uploads, in order, after a day offline."""
+    word_id = str(uuid.uuid4())
+    add_word(client, id=word_id)
+    assert (
+        client.patch(f"/words/{word_id}", json={"meaning_en": "desk"}).json()["meaning_en"]
+        == "desk"
+    )
+    assert client.delete(f"/words/{word_id}").status_code == 204
+    assert client.get("/words").json() == []

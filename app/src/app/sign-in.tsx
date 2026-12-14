@@ -24,7 +24,14 @@ export default function SignIn() {
         email: email.trim(),
         password,
       });
-      if (authError) setError(authError.message);
+      if (authError) {
+        // Signed up but never entered the code: go to the code screen, which sends a new one.
+        if (authError.code === "email_not_confirmed") {
+          router.push({ pathname: "/sign-up", params: { confirm: email.trim() } });
+        } else {
+          setError(authError.message);
+        }
+      }
     } catch {
       setError("Can't reach the sign-in service. Check your internet connection and try again.");
     } finally {

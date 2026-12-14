@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -51,3 +52,6 @@ class LessonOut(BaseModel):
 class LessonResultIn(BaseModel):
     right: Annotated[int, Field(ge=0, le=100)]
     total: Annotated[int, Field(ge=1, le=100)]
+    request_id: UUID | None = Field(
+        default=None, description="Made by the app; a resent round with the same id counts once"
+    )

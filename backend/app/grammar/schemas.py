@@ -116,6 +116,9 @@ class PracticeSetOut(BaseModel):
 class PracticeAnswerIn(BaseModel):
     exercise_id: Annotated[str, Field(min_length=1, max_length=20)]
     given: Annotated[str, Field(max_length=300)]
+    request_id: UUID | None = Field(
+        default=None, description="Made by the app; a resent answer with the same id counts once"
+    )
 
 
 class PracticeAnswerOut(BaseModel):

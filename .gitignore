@@ -26,3 +26,9 @@ __pycache__/
 
 # Downloaded dictionary dumps (1 GB+)
 *.jsonl
+
+# PR workflow notes and plans
+.pr-work/
+
+# Course book reference (private, not for the repo)
+reference/

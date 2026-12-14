@@ -14,6 +14,7 @@ import type { ReviewIn } from "@/features/review/outbox";
 import { ArticleButtons, type ButtonState } from "@/features/vocabulary/ArticleButtons";
 import { PronounceButton } from "@/features/vocabulary/PronounceButton";
 import { headword } from "@/features/vocabulary/api";
+import { useNounColor } from "@/features/vocabulary/Noun";
 import { Check, X } from "@/ui/icons";
 import { useReduceMotion } from "@/ui/motion";
 import { Text } from "@/ui/Text";
@@ -62,11 +63,12 @@ export function ReviewCardView({ card, onDone }: Props) {
 /** German shown; the learner recalls the meaning and rates themselves. */
 function RecallCard({ word: w, onDone }: WordProps) {
   const styles = useStyles();
+  const nounColor = useNounColor(w.article);
   const [shown, setShown] = useState(false);
   return (
     <View style={styles.card}>
       <Text style={styles.prompt}>What does this mean?</Text>
-      <Text style={styles.headword}>{headword(w)}</Text>
+      <Text style={[styles.headword, nounColor ? { color: nounColor } : null]}>{headword(w)}</Text>
       <View style={styles.speak}>
         <PronounceButton text={headword(w)} audioUrl={w.audio_url} />
       </View>
@@ -88,6 +90,7 @@ function RecallCard({ word: w, onDone }: WordProps) {
 /** English shown; the learner types the German. Checked automatically. */
 function ProduceCard({ word: w, onDone }: WordProps) {
   const styles = useStyles();
+  const nounColor = useNounColor(w.article);
   const [text, setText] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const hint =
@@ -112,6 +115,7 @@ function ProduceCard({ word: w, onDone }: WordProps) {
       {grade ? (
         <Checked
           grade={grade}
+          expectedColor={w.kind === "noun" ? nounColor : undefined}
           speak={<PronounceButton text={grade.expected} audioUrl={w.audio_url} />}
           onDone={(rating) => onDone({ rating, correct: grade.correct, answer: { text } })}
         />
@@ -136,17 +140,21 @@ function ProduceCard({ word: w, onDone }: WordProps) {
 /** Nouns: pick the article and type the plural. Checked automatically. */
 function ArticleCard({ word: w, onDone }: WordProps) {
   const styles = useStyles();
+  const [grade, setGrade] = useState<Grade | null>(null);
+  // The article is the question, so the word stays plain until the answer is checked.
+  const nounColor = useNounColor(w.article, grade !== null);
   const asksPlural = Boolean(w.plural) && !w.plural_only;
   const [article, setArticle] = useState<"der" | "die" | "das" | null>(null);
   const [plural, setPlural] = useState("");
-  const [grade, setGrade] = useState<Grade | null>(null);
 
   return (
     <View style={styles.card}>
       <Text style={styles.prompt}>
         {asksPlural ? "Article and plural" : w.plural_only ? "Article (plural only)" : "Article"}
       </Text>
-      <Text style={styles.headword}>{w.german}</Text>
+      <Text style={[styles.headword, nounColor ? { color: nounColor } : null]}>
+        {grade ? headword(w) : w.german}
+      </Text>
       <Text style={styles.muted}>{w.meaning_en}</Text>
       <ArticleButtons
         label="Choose the article"
@@ -198,6 +206,7 @@ function ArticleCard({ word: w, onDone }: WordProps) {
 /** The learner writes their own sentence and judges it (automatic checking comes later). */
 function SentenceCard({ word: w, onDone }: WordProps) {
   const styles = useStyles();
+  const nounColor = useNounColor(w.article);
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -214,7 +223,7 @@ function SentenceCard({ word: w, onDone }: WordProps) {
   return (
     <View style={styles.card}>
       <Text style={styles.prompt}>Write your own sentence with</Text>
-      <Text style={styles.headword}>{headword(w)}</Text>
+      <Text style={[styles.headword, nounColor ? { color: nounColor } : null]}>{headword(w)}</Text>
       <Text style={styles.muted}>{w.meaning_en}</Text>
       <Field
         label=""
@@ -316,10 +325,13 @@ function Answer({ word }: { word: NonNullable<QueueCard["word"]> }) {
 function Checked({
   grade,
   speak,
+  expectedColor,
   onDone,
 }: {
   grade: Grade;
   speak?: React.ReactNode;
+  /** The article's color, when the expected answer is a noun with its article. */
+  expectedColor?: string;
   onDone: (rating: 1 | 2 | 3 | 4) => void;
 }) {
   const colors = useTheme();
@@ -340,7 +352,7 @@ function Checked({
         >
           {grade.correct ? "Richtig!" : "Not quite"}
         </IconLabel>
-        <Text style={styles.feedbackLine}>{grade.expected}</Text>
+        <Text style={[styles.feedbackLine, expectedColor ? { color: expectedColor } : null]}>{grade.expected}</Text>
         {grade.feedback && <Text style={styles.body}>{grade.feedback}</Text>}
       </Animated.View>
       {speak}

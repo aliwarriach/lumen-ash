@@ -7,8 +7,9 @@ Three kinds:
   order   put word tiles in the right order; the English sentence is shown
 
 Every exercise has a hint (shown on request, before answering) and a one-line reason (shown after
-answering). `BOOK_CHAPTER` is the Netzwerk neu A1 chapter where each pattern is first taught, so
-practice can follow the course. Like the catalogue, all of this should be checked by a teacher.
+answering). `BOOK_CHAPTER` is the Netzwerk neu A1 chapter where the book's teaching plan lists each
+pattern, so practice can follow the course. Like the catalogue, all of this should be checked by a
+teacher.
 """
 
 from dataclasses import dataclass
@@ -1337,26 +1338,27 @@ EXERCISES: dict[PatternKey, tuple[Exercise, ...]] = {
     ),
 }
 
-# The Netzwerk neu A1 chapter where each pattern is first taught (best estimate; a teacher should
-# confirm). Practice is listed in this order.
+# The Netzwerk neu A1 Kapitel where the book's teaching plan (Klett, Stoffverteilungsplan A1.1 and
+# A1.2) lists each pattern. Practice is listed in this order. Capitals and spelling is not in the
+# plan: it stays at 1 until it is checked against the book.
 BOOK_CHAPTER: dict[PatternKey, int] = {
-    PatternKey.PRESENT_ENDINGS: 1,
     PatternKey.W_QUESTIONS: 1,
     PatternKey.VERB_SECOND: 1,
     PatternKey.CAPITALS_SPELLING: 1,
+    PatternKey.PRESENT_ENDINGS: 2,
+    PatternKey.STEM_CHANGE: 2,
     PatternKey.YES_NO_QUESTIONS: 2,
     PatternKey.SEIN_HABEN: 2,
-    PatternKey.NOUN_GENDER: 3,
-    PatternKey.PLURAL_FORMS: 3,
+    PatternKey.NOUN_GENDER: 2,
+    PatternKey.PLURAL_FORMS: 2,
     PatternKey.NEGATION: 3,
     PatternKey.ACCUSATIVE: 4,
-    PatternKey.STEM_CHANGE: 4,
     PatternKey.TIME_PREPOSITIONS: 5,
-    PatternKey.SEPARABLE_VERBS: 5,
     PatternKey.POSSESSIVES: 5,
-    PatternKey.MODAL_VERBS: 6,
-    PatternKey.PERFEKT: 7,
-    PatternKey.DATIVE_PREPOSITIONS: 8,
+    PatternKey.MODAL_VERBS: 5,
+    PatternKey.SEPARABLE_VERBS: 6,
+    PatternKey.DATIVE_PREPOSITIONS: 7,
+    PatternKey.PERFEKT: 10,
 }
 
 BY_ID: dict[str, tuple[PatternKey, Exercise]] = {

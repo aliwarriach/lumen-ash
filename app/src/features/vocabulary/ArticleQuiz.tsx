@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { ArticleButtons, type ButtonState } from "@/features/vocabulary/ArticleButtons";
+import { nounColor } from "@/features/vocabulary/Noun";
 import { GENDER, answerLine, pickRound, scoreLine, type ArticleFilter } from "@/features/vocabulary/articleRules";
 import type { Article, Word } from "@/features/vocabulary/api";
 import { Button } from "@/ui/components";
@@ -83,10 +84,12 @@ export function ArticleQuiz({ pool }: { pool: QuizWord[] }) {
         accessibilityLabel={`Which article goes with ${word.german}, ${word.meaning_en}?`}
       >
         <View style={styles.noun}>
-          <Text style={[styles.big, { color: answered ? colors[word.article].text : colors.muted }]}>
+          <Text style={[styles.big, { color: answered ? nounColor(colors, word.article) : colors.muted }]}>
             {answered ? word.article : "___"}
           </Text>
-          <Text style={styles.big}>{word.german}</Text>
+          <Text style={[styles.big, answered ? { color: nounColor(colors, word.article) } : null]}>
+            {word.german}
+          </Text>
         </View>
         <Text style={styles.meaning}>{word.meaning_en}</Text>
       </View>

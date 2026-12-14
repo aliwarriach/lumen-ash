@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 
 import { AuthShell } from "@/features/auth/AuthShell";
 import { looksLikeEmail, passwordProblem } from "@/features/auth/password";
@@ -14,12 +14,14 @@ import { makeStyles } from "@/ui/theme";
 // The username is chosen on the first sign-in (see features/account/UsernameGate.tsx).
 export default function SignUp() {
   const styles = useStyles();
+  // Set when sign-in found an account whose email was never confirmed: start on the code screen.
+  const { confirm: unconfirmedEmail } = useLocalSearchParams<{ confirm?: string }>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(unconfirmedEmail ?? null);
   const [code, setCode] = useState("");
 
   const problem = passwordProblem(password, again);
@@ -38,6 +40,12 @@ export default function SignUp() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    // The earlier code may have expired, so send a fresh one. A failure here (for example the
+    // once-a-minute limit) is ignored: "Send a new code" is on the screen.
+    if (unconfirmedEmail) void supabase.auth.resend({ type: "signup", email: unconfirmedEmail }).catch(() => {});
+  }, [unconfirmedEmail]);
 
   async function confirm() {
     if (!sentTo) return;

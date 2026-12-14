@@ -3,20 +3,21 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { PERSONS, type Article, type VerbForms } from "@/features/vocabulary/api";
+import { useNounColor } from "@/features/vocabulary/Noun";
 import { Text } from "@/ui/Text";
 import { Card, SectionTitle } from "@/ui/components";
-import { makeStyles, space, useTheme } from "@/ui/theme";
+import { makeStyles, space } from "@/ui/theme";
 
 export function Headword({ german, article }: { german: string; article?: Article | null }) {
   const styles = useStyles();
-  const colors = useTheme();
+  const color = useNounColor(article);
   return (
     <Text
-      style={styles.headword}
+      style={[styles.headword, color ? { color } : null]}
       accessibilityRole="header"
       accessibilityLabel={article ? `${article} ${german}` : german}
     >
-      {article && <Text style={{ color: colors[article].text }}>{article} </Text>}
+      {article ? `${article} ` : ""}
       {german}
     </Text>
   );

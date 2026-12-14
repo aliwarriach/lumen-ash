@@ -16,6 +16,7 @@ import { progressReviewQuery } from "@/features/progress/api";
 import { refreshAfterUpload, reviewQueueQuery } from "@/features/review/api";
 import { flushOutbox } from "@/features/review/outbox";
 import { lessonsQuery } from "@/features/sentences/api";
+import { syncNow } from "@/features/sync/run";
 import { wordsQuery } from "@/features/vocabulary/api";
 
 /** Not fetched again by this within this long: screens refresh what they show by themselves. */
@@ -41,6 +42,8 @@ const MAIN_SCREENS: ((c: QueryClient) => Promise<unknown>)[] = [
 
 async function preload(queryClient: QueryClient, stopped: () => boolean): Promise<void> {
   // Upload waiting answers first, or the cards already answered would be fetched again.
+  // Changes made offline (saved words, progress) go up first, then the answers.
+  await syncNow(queryClient).catch(() => undefined);
   const uploaded = await flushOutbox();
   if (uploaded.sent.length || uploaded.rejected.length) await refreshAfterUpload(queryClient);
   // One at a time: the free server is small, and the screen in front should not wait in a queue.

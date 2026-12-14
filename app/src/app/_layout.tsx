@@ -16,6 +16,8 @@ import { clearTaskReminders } from "@/features/capture/reminders";
 import { clearTicks } from "@/features/dashboard/ticks";
 import { clearReminder } from "@/features/reminders/reminder";
 import { clearOutbox } from "@/features/review/outbox";
+import { clearChanges, waitingChanges } from "@/features/sync/outbox";
+import { syncNow } from "@/features/sync/run";
 import { envProblems } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 import { Centered } from "@/ui/components";
@@ -63,7 +65,11 @@ const persistOptions = {
 
 /** Everything restored from the phone is out of date until the server says otherwise. */
 function refreshRestored() {
-  void queryClient.invalidateQueries();
+  void (async () => {
+    // Changes made offline go up first, or a fresh copy from the server would not have them yet.
+    if ((await waitingChanges()).length > 0) await syncNow(queryClient).catch(() => undefined);
+    await queryClient.invalidateQueries();
+  })();
 }
 
 /** Study data stays private: signing out removes everything kept on the phone. */
@@ -74,6 +80,7 @@ function useClearDataOnSignOut() {
         queryClient.clear();
         void persister.removeClient();
         void clearOutbox();
+        void clearChanges();
         void clearTicks();
         void clearReminder();
         void clearTaskReminders();

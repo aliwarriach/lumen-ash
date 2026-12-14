@@ -9,8 +9,8 @@ Kinds, from easiest to hardest:
   fill    type one missing word (a cue is given in brackets)
   frame   guided writing: a sentence frame about yourself, each gap checked by a simple rule
 
-Topics follow Netzwerk neu A1 (the chapter titles of the course's audio). A teacher should check
-the German before it changes.
+Lesson titles are the Netzwerk neu A1 Kapitel titles. Topics follow the book's teaching plan. A
+teacher should check the German before it changes.
 """
 
 from collections import Counter
@@ -174,7 +174,7 @@ LESSONS: tuple[Lesson, ...] = (
                "Names, countries and cities start with a capital letter.",
                "Three sentences you can say in class from today."),
     )),
-    Lesson("k2-leute", 2, "Leute", "People, jobs and hobbies", (
+    Lesson("k2-leute", 2, "Freunde, Kollegen und ich", "People, jobs and hobbies", (
         _order("k2-1", "She is a teacher.", "Sie ist Lehrerin",
                "No 'eine' before a job in German.", "Jobs take no article: Sie ist Lehrerin."),
         _order("k2-2", "What do you do for a living? (du)", "Was bist du von Beruf",
@@ -207,7 +207,7 @@ LESSONS: tuple[Lesson, ...] = (
                "A job is a noun (capital). The verb for 'ich' ends in -e.",
                "Now you can say what you do and what you like."),
     )),
-    Lesson("k3-stadt", 3, "In der Stadt", "Places and directions", (
+    Lesson("k3-stadt", 3, "In Hamburg", "Places and directions", (
         _order("k3-1", "Where is the station?", "Wo ist der Bahnhof",
                "Question word first.", "der Bahnhof = the station.", end="?"),
         _order("k3-2", "The museum is on the left.", "Das Museum ist links",
@@ -262,7 +262,7 @@ LESSONS: tuple[Lesson, ...] = (
                "Food and drinks are nouns: capital letters.",
                "'Zum Frühstück' comes first, so 'esse' is second and 'ich' third."),
     )),
-    Lesson("k5-tag", 5, "Tag für Tag", "Time, daily routine and family", (
+    Lesson("k5-tag", 5, "Alltag und Familie", "Time, daily routine and family", (
         _order("k5-1", "I get up at six o'clock.", "Ich stehe um sechs Uhr auf",
                "'aufstehen' splits: 'auf' goes to the end.", "stehe … auf."),
         _order("k5-2", "What time is it?", "Wie spät ist es",
@@ -293,7 +293,7 @@ LESSONS: tuple[Lesson, ...] = (
                "The verb for 'ich' ends in -e.",
                "'Am Abend' comes first, so the verb is second and 'ich' after it."),
     )),
-    Lesson("k6-freizeit", 6, "Freizeit", "Free time, friends and dates", (
+    Lesson("k6-freizeit", 6, "Zeit mit Freunden", "Free time, friends and dates", (
         _order("k6-1", "Today is the third of May.", "Heute ist der dritte Mai",
                "Dates use 'der' + ordinal number.", "der dritte Mai."),
         _order("k6-2", "When is your birthday? (du)", "Wann hast du Geburtstag",

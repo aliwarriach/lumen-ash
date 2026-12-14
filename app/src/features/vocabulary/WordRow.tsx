@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 
 import { kindLabel } from "@/features/vocabulary/articleRules";
 import { headword, type Word } from "@/features/vocabulary/api";
+import { useNounColor } from "@/features/vocabulary/Noun";
 import { Text } from "@/ui/Text";
 import { makeStyles, radius, space, useTheme } from "@/ui/theme";
 
@@ -20,6 +21,7 @@ type Props = {
 export function WordRow({ word, first = false, last = false }: Props) {
   const styles = useStyles();
   const colors = useTheme();
+  const nounColor = useNounColor(word.article);
   const plural = word.plural_only ? "plural only" : word.plural ? `die ${word.plural}` : null;
   const label = [headword(word), word.meaning_en, plural].filter(Boolean).join(", ");
   return (
@@ -33,12 +35,12 @@ export function WordRow({ word, first = false, last = false }: Props) {
         style={[styles.row, !first && styles.divider]}
       >
         {word.article ? (
-          <Text style={[styles.article, { color: colors[word.article].text }]}>{word.article}</Text>
+          <Text style={[styles.article, { color: nounColor }]}>{word.article}</Text>
         ) : (
           <Text style={styles.kind}>{kindLabel(word.kind)}</Text>
         )}
         <View style={styles.text}>
-          <Text style={styles.german}>{word.german}</Text>
+          <Text style={[styles.german, nounColor ? { color: nounColor } : null]}>{word.german}</Text>
           <Text style={styles.meaning} numberOfLines={1}>
             {word.meaning_en}
           </Text>
