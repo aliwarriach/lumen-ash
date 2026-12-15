@@ -4,6 +4,7 @@ import { Animated, Easing, Modal, Pressable, ScrollView, Switch, View, useWindow
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  CaseSensitive,
   CircleUserRound,
   ClipboardList,
   ICON,
@@ -28,6 +29,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { label: "Review", icon: Repeat2, href: "/review" },
       { label: "Grammar", icon: SpellCheck, href: "/grammar" },
+      { label: "Articles", icon: CaseSensitive, href: "/articles" },
       { label: "Speaking practice", icon: Mic, href: "/speaking" },
     ],
   },

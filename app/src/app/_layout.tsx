@@ -13,6 +13,7 @@ import { shouldRetry } from "@/api/errors";
 import { KEEP_FOR_MS, KEPT_ROOTS, chunkedStorage, serializeSaved, shouldKeep } from "@/api/offline";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { clearTaskReminders } from "@/features/capture/reminders";
+import { clearKapitel } from "@/features/articles/store";
 import { clearTicks } from "@/features/dashboard/ticks";
 import { clearTodayWords } from "@/features/dashboard/useTodayWords";
 import { clearReminder } from "@/features/reminders/reminder";
@@ -86,6 +87,7 @@ function useClearDataOnSignOut() {
         void clearTicks();
         void clearTodayWords();
         void clearPickers();
+        void clearKapitel();
         void clearReminder();
         void clearTaskReminders();
       }

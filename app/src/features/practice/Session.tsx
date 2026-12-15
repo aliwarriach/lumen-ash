@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -38,8 +38,17 @@ type Props = {
   onFinished?: (right: number, total: number) => void;
   /** Answers that could not be saved, shown on the score card. */
   unsaved?: number;
-  /** What the score card says the round counts towards. */
-  countsTowards: string;
+  /** What the score card says the round counts towards; left out, it says nothing. */
+  countsTowards?: string;
+  /**
+   * Draws the exercise card in place of the plain prompt (the Articles section marks gender in
+   * color). `given` is null until the first answer.
+   */
+  renderPrompt?: (item: PracticeItem, given: string | null) => ReactNode;
+  /** Names the task on an "Ask the Community" card, in place of the one for the item's kind. */
+  taskLabel?: (item: PracticeItem) => string;
+  /** The reason shown after an answer, in place of the item's own `why`. */
+  explain?: (item: PracticeItem, given: string) => string;
   onBack: () => void;
 };
 
@@ -57,6 +66,9 @@ export function PracticeSession({
   onFinished,
   unsaved = 0,
   countsTowards,
+  renderPrompt,
+  taskLabel,
+  explain,
   onBack,
 }: Props) {
   const styles = useStyles();
@@ -101,6 +113,7 @@ export function PracticeSession({
           total={order.length}
           unsaved={unsaved}
           countsTowards={countsTowards}
+          hints={order.some((i) => i.hint !== "")}
           onAgain={again}
           onBack={onBack}
         />
@@ -110,6 +123,9 @@ export function PracticeSession({
           item={order[index]}
           where={`${askTitle ?? label ?? "Practice"} · ${index + 1} of ${order.length}`}
           last={index + 1 === order.length}
+          renderPrompt={renderPrompt}
+          taskLabel={taskLabel}
+          explain={explain}
           onAnswered={answered}
           onNext={next}
         />
@@ -130,10 +146,16 @@ function ItemView({
   item,
   where,
   last,
+  renderPrompt,
+  taskLabel,
+  explain,
   onAnswered,
   onNext,
 }: {
   item: PracticeItem;
+  renderPrompt: Props["renderPrompt"];
+  taskLabel: Props["taskLabel"];
+  explain: Props["explain"];
   /** "Perfekt mit haben · 3 of 10", for an "Ask the Community" card. */
   where: string;
   last: boolean;
@@ -158,8 +180,10 @@ function ItemView({
   return (
     <>
       <Card glass>
-        <Text style={styles.kind}>{KIND_LABELS[item.kind]}</Text>
-        {item.kind === "order" || item.kind === "bank" ? (
+        {renderPrompt ? null : <Text style={styles.kind}>{KIND_LABELS[item.kind]}</Text>}
+        {renderPrompt ? (
+          renderPrompt(item, verdict?.given ?? null)
+        ) : item.kind === "order" || item.kind === "bank" ? (
           <>
             <Text style={styles.muted}>Say it in German:</Text>
             <Text style={styles.prompt}>{item.prompt}</Text>
@@ -173,7 +197,7 @@ function ItemView({
       </Card>
 
       <AskCommunityButton
-        attachment={() => aboutExercise(where, KIND_LABELS[item.kind], item, verdict?.given)}
+        attachment={() => aboutExercise(where, taskLabel?.(item) ?? KIND_LABELS[item.kind], item, verdict?.given)}
       />
 
       {item.kind === "choice" && <ChoiceView item={item} verdict={verdict} onCheck={check} />}
@@ -184,6 +208,7 @@ function ItemView({
       {item.kind === "frame" && <FrameView item={item} checked={checked} onCheck={check} />}
 
       {!checked &&
+        item.hint !== "" &&
         (showHint ? (
           <View style={styles.hint}>
             <IconLabel icon={Lightbulb} color={colors.amber.fg} style={styles.hintText}>
@@ -223,7 +248,7 @@ function ItemView({
             )
           )}
           {tip && <Text style={styles.body}>{tip}</Text>}
-          <Text style={styles.muted}>{item.why}</Text>
+          <Text style={styles.muted}>{explain ? explain(item, verdict.given) : item.why}</Text>
           <Button label={last ? "See my score" : "Next"} onPress={onNext} />
         </Animated.View>
       )}
@@ -398,13 +423,16 @@ function Summary({
   total,
   unsaved,
   countsTowards,
+  hints,
   onAgain,
   onBack,
 }: {
   right: number;
   total: number;
   unsaved: number;
-  countsTowards: string;
+  countsTowards: string | undefined;
+  /** Whether this round had hints to look at. */
+  hints: boolean;
   onAgain: () => void;
   onBack: () => void;
 }) {
@@ -415,7 +443,9 @@ function Summary({
       ? "Excellent!"
       : share >= 0.7
         ? "Good. One more round will make it stick."
-        : "This one needs practice. Look at the hints, then try another round.";
+        : hints
+          ? "This one needs practice. Look at the hints, then try another round."
+          : "This one needs practice. Read the reasons after each answer, then try another round.";
   return (
     <Card glass>
       {share >= 0.9 && <Celebration />}
@@ -423,7 +453,7 @@ function Summary({
         {right} of {total} right
       </Text>
       <Text style={styles.body}>{message}</Text>
-      <Text style={styles.muted}>{countsTowards}</Text>
+      {countsTowards ? <Text style={styles.muted}>{countsTowards}</Text> : null}
       {unsaved > 0 && (
         <Text style={styles.warning}>
           {unsaved} answer{unsaved === 1 ? " wasn't" : "s weren't"} saved (no connection). They
